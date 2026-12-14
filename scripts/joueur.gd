@@ -51,8 +51,13 @@ func charger(nom_perso: String) -> void:
 func _physics_process(delta: float) -> void:
 	if pv <= 0:
 		return
+	# Inertie : le personnage accelere et freine au lieu de partir et s'arreter net.
 	var dir := Input.get_vector("gauche", "droite", "haut", "bas")
-	velocity = dir * vitesse
+	var r: Dictionary = Jeu.reglages.get("inertie", {})
+	var taux: float = float(r.get("acceleration", 9.0)) if dir != Vector2.ZERO else float(r.get("freinage", 7.0))
+	velocity = velocity.lerp(dir * vitesse, clampf(taux * delta, 0.0, 1.0))
+	if dir == Vector2.ZERO and velocity.length() < 4.0:
+		velocity = Vector2.ZERO
 	move_and_slide()
 
 	_invincible = max(0.0, _invincible - delta)

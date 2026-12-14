@@ -5,6 +5,11 @@
     8,
     10
   ],
+  "inertie": {
+    "_note": "Plus le chiffre est haut, plus c'est reactif (au-dela de 30 : quasiment sans inertie).",
+    "acceleration": 9.0,
+    "freinage": 7.0
+  },
   "conversion": {
     "vitesse": {
       "base": 40.0,
