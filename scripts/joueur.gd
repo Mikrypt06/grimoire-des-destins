@@ -6,7 +6,8 @@ signal mort
 signal pose_bombe(position: Vector2)
 
 const TIR := preload("res://scripts/tir.gd")
-const RAYON := 6.0
+const RAYON := 10.0
+const DESSIN := 1.6  # agrandissement du dessin du personnage
 
 var nom := "Aren"
 var couleur := Color("#e0533a")
@@ -27,6 +28,7 @@ var cles := 0
 var objets: Array[String] = []
 var effets := {}  # effets speciaux actifs (comete, poison, perforant...)
 var _stats_base := {}
+var stats_affichees := {}  # statistiques actuelles sur l'echelle 0-5 (pour l'interface)
 var _invincible := 0.0
 var _recharge := 0.0
 var _regard := Vector2.DOWN
@@ -74,6 +76,7 @@ func recalculer() -> void:
 			effets[e] = true
 	for k in st:
 		st[k] = maxf(st[k], 0.1)
+	stats_affichees = st
 	vitesse = Jeu.convertir("vitesse", st["vitesse"])
 	cadence = Jeu.convertir("cadence", st["cadence"])
 	portee = Jeu.convertir("portee", st["portee"])
@@ -176,7 +179,7 @@ func _tirer(dir: Vector2) -> void:
 	# Les tirs alternent legerement a gauche et a droite, comme deux yeux.
 	_main_gauche = not _main_gauche
 	var decalage := dir.orthogonal() * (2.0 if _main_gauche else -2.0)
-	t.position = position + dir * 6.0 + decalage
+	t.position = position + dir * 10.0 + decalage * 1.6
 	get_parent().add_child(t)
 
 
@@ -200,12 +203,14 @@ func recevoir_degats(quantite: float) -> void:
 func _draw() -> void:
 	if _invincible > 0.0 and int(_invincible * 12.0) % 2 == 0:
 		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(DESSIN, DESSIN))
+	var r6 := 6.0
 	if pv <= 0:
-		draw_circle(Vector2.ZERO, RAYON, Color(0.3, 0.3, 0.3))
+		draw_circle(Vector2.ZERO, r6, Color(0.3, 0.3, 0.3))
 		return
-	draw_circle(Vector2(0, 5), RAYON * 0.8, Color(0, 0, 0, 0.35))  # ombre
-	draw_circle(Vector2.ZERO, RAYON, couleur)
-	draw_arc(Vector2.ZERO, RAYON, 0, TAU, 16, couleur.darkened(0.5), 1.0)
+	draw_circle(Vector2(0, 5), r6 * 0.8, Color(0, 0, 0, 0.35))  # ombre
+	draw_circle(Vector2.ZERO, r6, couleur)
+	draw_arc(Vector2.ZERO, r6, 0, TAU, 16, couleur.darkened(0.5), 1.0)
 	# Cornes du Belier
 	draw_line(Vector2(-4, -4), Vector2(-7, -7), Color("#f3e6c8"), 2.0)
 	draw_line(Vector2(4, -4), Vector2(7, -7), Color("#f3e6c8"), 2.0)

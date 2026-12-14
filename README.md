@@ -4,6 +4,8 @@ Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot
 
 ## État actuel : étapes 0 à 4 du plan de prototype (+ sauvegarde du Coffre)
 
+Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du personnage sont affichées à gauche (vert : en hausse, rouge : en baisse).
+
 - Aren se déplace (avec inertie) et tire dans 4 directions. Les tirs héritent de son mouvement et retombent au sol.
 - Un étage généré au hasard : 8 à 10 salles, salle de départ toujours vide (commandes dessinées au sol au premier étage), boss au bout du chemin le plus long.
 - Salle d'objet derrière une porte dorée (il faut une clé) et boutique du Bateleur, chacune dans un cul-de-sac. Une salle de combat garantit une clé.
@@ -33,4 +35,4 @@ Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot
 
 - Dans l'éditeur Godot 4.8 : ouvrir `project.godot`, puis F5.
 - Tests automatiques : `godot --headless --path . -s tests/test_jeu.gd`
-- Export web : `godot --headless --path . --export-release "Web" build/web/index.html` (modèles d'export 4.8 requis). L'export est mono-thread, il fonctionne donc dans Safari.
+- Export web : `GODOT=/chemin/vers/godot ./exporter_web.sh` (modèles d'export 4.8 requis). Le script ajoute un numéro de version aux fichiers pour que le navigateur ne garde pas une ancienne version en cache. L'export est mono-thread, il fonctionne donc dans Safari.

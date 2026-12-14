@@ -146,7 +146,7 @@ func _lancer() -> void:
 		if main.porte_existe(n) and voisin_objet + et.DIRECTIONS[n] == et.objet:
 			porte_objet = n
 	j.cles = 0
-	j.position = main._portes[porte_objet] + (main.centre_salle() - main._portes[porte_objet]).normalized() * 8.0
+	j.position = main._portes[porte_objet] + (main.centre_salle() - main._portes[porte_objet]).normalized() * 6.0
 	await _attendre(3)
 	_verifier(main.salle_actuelle == voisin_objet, "sans cle, la porte doree reste fermee")
 	j.cles = 1
@@ -211,7 +211,7 @@ func _lancer() -> void:
 	await _attendre(2)
 	var nb_roches: int = main._roches.size()
 	var roche: Vector2i = main._roches[0]
-	var pos_roche: Vector2 = main.ORIGINE + Vector2(roche) * main.T + Vector2(8, 8)
+	var pos_roche: Vector2 = main.ORIGINE + Vector2(roche) * main.T + Vector2(16, 16)
 	main._explosion(pos_roche)
 	_verifier(main._roches.size() < nb_roches, "une bombe casse les roches proches")
 	main._charger_salle()

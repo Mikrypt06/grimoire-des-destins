@@ -42,21 +42,22 @@ func _draw() -> void:
 		draw_string(police, Vector2(250, 15), "La trappe est ouverte", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#ffb347"))
 	_minimap()
 	_ressources(j, police)
+	_stats(j, police)
 	if jeu.message_temps > 0.0 and j.pv > 0:
 		var a := clampf(jeu.message_temps / 0.5, 0.0, 1.0)
-		draw_rect(Rect2(90, 226, 300, 34), Color(0, 0, 0, 0.7 * a))
-		draw_string(police, Vector2(90, 240), jeu.message_titre, HORIZONTAL_ALIGNMENT_CENTER, 300, 10, Color(1, 0.8, 0.4, a))
-		draw_string(police, Vector2(90, 254), jeu.message_texte, HORIZONTAL_ALIGNMENT_CENTER, 300, 8, Color(0.95, 0.9, 0.8, a))
+		draw_rect(Rect2(106, 226, 300, 34), Color(0, 0, 0, 0.7 * a))
+		draw_string(police, Vector2(106, 240), jeu.message_titre, HORIZONTAL_ALIGNMENT_CENTER, 300, 10, Color(1, 0.8, 0.4, a))
+		draw_string(police, Vector2(106, 254), jeu.message_texte, HORIZONTAL_ALIGNMENT_CENTER, 300, 8, Color(0.95, 0.9, 0.8, a))
 	if j.pv <= 0:
-		draw_rect(Rect2(0, 0, 480, 270), Color(0, 0, 0, 0.6))
-		draw_string(police, Vector2(0, 120), "Le destin s'est refermé", HORIZONTAL_ALIGNMENT_CENTER, 480, 16, Color("#e0533a"))
-		draw_string(police, Vector2(0, 145), "%s  -  %d ennemis vaincus" % [jeu.nom_etage(), jeu.ennemis_vaincus], HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
-		draw_string(police, Vector2(0, 165), "R, Entrée ou Start pour recommencer", HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
+		draw_rect(Rect2(0, 0, 512, 288), Color(0, 0, 0, 0.6))
+		draw_string(police, Vector2(0, 128), "Le destin s'est refermé", HORIZONTAL_ALIGNMENT_CENTER, 512, 16, Color("#e0533a"))
+		draw_string(police, Vector2(0, 153), "%s  -  %d ennemis vaincus" % [jeu.nom_etage(), jeu.ennemis_vaincus], HORIZONTAL_ALIGNMENT_CENTER, 512, 8, Color("#f3e6c8"))
+		draw_string(police, Vector2(0, 173), "R, Entrée ou Start pour recommencer", HORIZONTAL_ALIGNMENT_CENTER, 512, 8, Color("#f3e6c8"))
 	if jeu.victoire:
-		draw_rect(Rect2(0, 0, 480, 270), Color(0, 0, 0, 0.6))
-		draw_string(police, Vector2(0, 120), "Chapitre 1 terminé", HORIZONTAL_ALIGNMENT_CENTER, 480, 16, Color("#ffb347"))
-		draw_string(police, Vector2(0, 145), "Fin du prototype  -  %d ennemis vaincus" % jeu.ennemis_vaincus, HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
-		draw_string(police, Vector2(0, 165), "R, Entrée ou Start pour recommencer", HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
+		draw_rect(Rect2(0, 0, 512, 288), Color(0, 0, 0, 0.6))
+		draw_string(police, Vector2(0, 128), "Chapitre 1 terminé", HORIZONTAL_ALIGNMENT_CENTER, 512, 16, Color("#ffb347"))
+		draw_string(police, Vector2(0, 153), "Fin du prototype  -  %d ennemis vaincus" % jeu.ennemis_vaincus, HORIZONTAL_ALIGNMENT_CENTER, 512, 8, Color("#f3e6c8"))
+		draw_string(police, Vector2(0, 173), "R, Entrée ou Start pour recommencer", HORIZONTAL_ALIGNMENT_CENTER, 512, 8, Color("#f3e6c8"))
 
 
 ## Minimap : salles visitees, et salles voisines d'une salle visitee (en gris).
@@ -66,7 +67,7 @@ func _minimap() -> void:
 		return
 	const CW := 12
 	const CH := 7
-	var origine := Vector2(480 - e.LARGEUR * CW - 6, 3)
+	var origine := Vector2(512 - e.LARGEUR * CW - 6, 3)
 	var connues := {}
 	for c in e.salles:
 		if e.salles[c]["visitee"]:
@@ -100,8 +101,8 @@ func _minimap() -> void:
 
 ## Pieces, bombes et cles sous les coeurs ; pieces a l'abri dans la boutique.
 func _ressources(j, police: Font) -> void:
-	var y := 26.0
-	draw_rect(Rect2(4, y - 2, 26, 30), Color(0, 0, 0, 0.45))
+	var y := 24.0
+	draw_rect(Rect2(4, y - 2, 30, 32), Color(0, 0, 0, 0.45))
 	draw_circle(Vector2(9, y + 2), 2.5, Color("#f2c230"))
 	draw_string(police, Vector2(14, y + 5), "%02d" % j.pieces, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
 	draw_circle(Vector2(9, y + 12), 2.5, Color("#8a8a9a"))
@@ -109,5 +110,24 @@ func _ressources(j, police: Font) -> void:
 	draw_rect(Rect2(7, y + 21, 5, 2), Color("#e0b030"))
 	draw_string(police, Vector2(14, y + 25), "%02d" % j.cles, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
 	if jeu.salle().get("coffre", false):
-		draw_string(police, Vector2(0, 268), "Coffre : %d pièces à l'abri  -  reste dessus pour déposer" % int(Jeu.sauvegarde["pieces_abri"]),
-			HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#e0b030"))
+		draw_string(police, Vector2(0, 283), "Coffre : %d pièces à l'abri  -  reste dessus pour déposer" % int(Jeu.sauvegarde["pieces_abri"]),
+			HORIZONTAL_ALIGNMENT_CENTER, 512, 8, Color("#e0b030"))
+
+
+## Statistiques du personnage, sur l'echelle du document de conception (reference 3,00).
+func _stats(j, police: Font) -> void:
+	var lignes := [["Vitesse", "vitesse"], ["Cadence", "cadence"], ["Dégâts", "degats"],
+		["Portée", "portee"], ["V. tirs", "vitesse_tirs"], ["Chance", "chance"]]
+	var y := 58.0
+	draw_rect(Rect2(4, y - 2, 58, lignes.size() * 9 + 4), Color(0, 0, 0, 0.45))
+	for l in lignes:
+		var v: float = j.stats_affichees.get(l[1], 0.0)
+		var base: float = float(j._stats_base.get(l[1], v))
+		var couleur := Color("#f3e6c8")
+		if v > base + 0.001:
+			couleur = Color("#8ae07a")
+		elif v < base - 0.001:
+			couleur = Color("#e07a6a")
+		draw_string(police, Vector2(7, y + 7), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#b8a898"))
+		draw_string(police, Vector2(38, y + 7), ("%.2f" % v).replace(".", ","), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, couleur)
+		y += 9.0

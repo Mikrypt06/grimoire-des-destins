@@ -25,6 +25,7 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, rayon * (0.5 + k * 0.5), Color(1.0, 0.6, 0.2, 0.7 * (1.0 - k)))
 		draw_circle(Vector2.ZERO, rayon * 0.4 * (1.0 - k), Color(1, 1, 0.8, 1.0 - k))
 		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.6, 1.6))
 	var clignote := int(_temps * (4.0 + _temps * 8.0)) % 2 == 0
 	draw_circle(Vector2(0, 4), 4.5, Color(0, 0, 0, 0.35))
 	draw_circle(Vector2.ZERO, 5.0, Color("#c04030") if clignote else Color("#3a3a46"))

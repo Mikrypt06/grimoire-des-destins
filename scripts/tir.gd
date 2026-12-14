@@ -7,10 +7,10 @@ var vitesse := 200.0
 var portee := 150.0
 var degats := 1.0
 var couleur := Color.WHITE
-var rayon := 3.0
+var rayon := 4.5
 var du_joueur := true
 var elan := Vector2.ZERO  # vitesse heritee du tireur (inertie des tirs)
-var hauteur_depart := 7.0
+var hauteur_depart := 10.0
 var part_chute := 0.3  # derniere part de la portee pendant laquelle le tir retombe
 var perforant := false  # traverse les ennemis
 var poison := false
@@ -88,7 +88,7 @@ func _semer_etoile() -> void:
 	e.du_joueur = true
 	e.duree_vie = 0.45
 	e.degats = degats * 0.25
-	e.rayon = 2.0
+	e.rayon = 3.0
 	e.couleur = Color("#fff2a8")
 	e.position = position
 	get_parent().add_child(e)

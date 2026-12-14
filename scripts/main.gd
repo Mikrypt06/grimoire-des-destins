@@ -9,10 +9,10 @@ const ETAGE := preload("res://scripts/etage.gd")
 const RAMASSABLE := preload("res://scripts/ramassable.gd")
 const BOMBE := preload("res://scripts/bombe.gd")
 
-const T := 16  # taille d'une case
-const COLONNES := 26
-const LIGNES := 13
-const ORIGINE := Vector2(32, 40)  # coin haut-gauche de l'interieur de la salle
+const T := 32  # taille d'une case
+const COLONNES := 13  # comme une salle d'Isaac : 13 x 7 cases
+const LIGNES := 7
+const ORIGINE := Vector2(48, 32)  # coin haut-gauche de l'interieur de la salle
 
 var joueur: CharacterBody2D
 var hud: Node2D
@@ -124,10 +124,10 @@ func _preparer_etage() -> void:
 	var reg: Dictionary = Jeu.reglages["boutique"]
 	var c := centre_salle()
 	var articles := [
-		{"genre": "objet", "objet": tirer_objet("boutique"), "prix": int(reg["prix_objet"]), "x": c.x - 60, "y": c.y + 20},
-		{"genre": "objet", "objet": tirer_objet("boutique"), "prix": int(reg["prix_objet"]), "x": c.x - 20, "y": c.y + 20},
-		{"genre": "cle", "objet": "", "prix": int(reg["prix_cle"]), "x": c.x + 20, "y": c.y + 20},
-		{"genre": "coeur", "objet": "", "prix": int(reg["prix_coeur"]), "x": c.x + 60, "y": c.y + 20},
+		{"genre": "objet", "objet": tirer_objet("boutique"), "prix": int(reg["prix_objet"]), "x": c.x - 96, "y": c.y + 32},
+		{"genre": "objet", "objet": tirer_objet("boutique"), "prix": int(reg["prix_objet"]), "x": c.x - 32, "y": c.y + 32},
+		{"genre": "cle", "objet": "", "prix": int(reg["prix_cle"]), "x": c.x + 32, "y": c.y + 32},
+		{"genre": "coeur", "objet": "", "prix": int(reg["prix_coeur"]), "x": c.x + 96, "y": c.y + 32},
 	]
 	for art in articles:
 		if art["genre"] != "objet" or art["objet"] != "":
@@ -226,25 +226,50 @@ func _charger_salle() -> void:
 
 
 func _case_libre(c: Vector2i) -> bool:
-	# Garde libres le centre et les abords des portes.
+	# Garde libres le centre et l'entree de chaque porte.
 	var centre := Vector2i(COLONNES / 2, LIGNES / 2)
-	if abs(c.x - centre.x) <= 2 and abs(c.y - centre.y) <= 1:
+	if abs(c.x - centre.x) <= 1 and abs(c.y - centre.y) <= 1:
 		return false
-	if c.x <= 1 or c.y <= 1 or c.x >= COLONNES - 2 or c.y >= LIGNES - 2:
-		return false
+	for p in _cases_portes():
+		if abs(c.x - p.x) + abs(c.y - p.y) <= 1:
+			return false
 	return not _roches.has(c)
 
 
+func _cases_portes() -> Array[Vector2i]:
+	return [Vector2i(COLONNES / 2, 0), Vector2i(COLONNES / 2, LIGNES - 1), Vector2i(0, LIGNES / 2), Vector2i(COLONNES - 1, LIGNES / 2)]
+
+
+## Verifie que toutes les portes restent accessibles depuis le centre malgre les roches.
+func _tout_accessible(roches: Array[Vector2i]) -> bool:
+	var depart := Vector2i(COLONNES / 2, LIGNES / 2)
+	var vu := {depart: true}
+	var file: Array[Vector2i] = [depart]
+	while not file.is_empty():
+		var c: Vector2i = file.pop_front()
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var n: Vector2i = c + d
+			if n.x < 0 or n.y < 0 or n.x >= COLONNES or n.y >= LIGNES or vu.has(n) or roches.has(n):
+				continue
+			vu[n] = true
+			file.append(n)
+	return vu.size() == COLONNES * LIGNES - roches.size()
+
+
 func _placer_roches(rng: RandomNumberGenerator, detruites: Array) -> void:
-	var nombre := rng.randi_range(4, 9)
+	var nombre := rng.randi_range(3, 7)
 	var essais := 0
 	var places: Array[Vector2i] = []
 	while places.size() < nombre and essais < 200:
 		essais += 1
-		var c := Vector2i(rng.randi_range(2, COLONNES - 3), rng.randi_range(2, LIGNES - 3))
+		var c := Vector2i(rng.randi_range(0, COLONNES - 1), rng.randi_range(0, LIGNES - 1))
 		if not _case_libre(c) or places.has(c):
 			continue
 		places.append(c)
+		if not _tout_accessible(places):
+			places.erase(c)
+			continue
+	for c in places:
 		if [c.x, c.y] in detruites:
 			continue
 		_roches.append(c)
@@ -263,9 +288,9 @@ func _placer_ennemis(s: Dictionary) -> void:
 	var essais := 0
 	while places < nombre and essais < 300:
 		essais += 1
-		var c := Vector2i(_rng.randi_range(1, COLONNES - 2), _rng.randi_range(1, LIGNES - 2))
-		var pos := ORIGINE + Vector2(c) * T + Vector2(T, T) / 2.0
-		if _roches.has(c) or pos.distance_to(joueur.position) < 90.0:
+		var c := Vector2i(_rng.randi_range(0, COLONNES - 1), _rng.randi_range(0, LIGNES - 1))
+		var pos := ORIGINE + Vector2(c) * T + Vector2(T, T) / 2.0 + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(-6, 6))
+		if _roches.has(c) or pos.distance_to(joueur.position) < 110.0:
 			continue
 		var e := ENNEMI.new()
 		# Une Etincelle sur trois, a partir des salles eloignees du depart.
@@ -298,7 +323,7 @@ func _salle_videe() -> void:
 		if id == "":
 			id = tirer_objet("tresor")
 		if id != "":
-			_poser("objet", c + Vector2(0, -40), id)
+			_poser("objet", c + Vector2(0, -64), id)
 	elif s.has("butin_garanti"):
 		_poser(s["butin_garanti"], c)
 		s.erase("butin_garanti")
@@ -338,7 +363,7 @@ func _physics_process(delta: float) -> void:
 	_coffre(delta)
 	if not portes_ouvertes:
 		return
-	if trappe_active and joueur.position.distance_to(centre_salle()) < 10.0:
+	if trappe_active and joueur.position.distance_to(centre_salle()) < 14.0:
 		_prendre_trappe()
 		return
 	for nom in _portes:
@@ -358,7 +383,7 @@ func _physics_process(delta: float) -> void:
 
 func _ramasser() -> void:
 	for n in get_children():
-		if not n.is_in_group("ramassables") or n.position.distance_to(joueur.position) > 11.0:
+		if not n.is_in_group("ramassables") or n.position.distance_to(joueur.position) > 17.0:
 			continue
 		if n.prix > 0:
 			if joueur.pieces < n.prix:
@@ -383,13 +408,13 @@ func _ramasser() -> void:
 
 ## Coffre de depot (boutique) : en restant dessus, les pieces passent une a une a l'abri.
 func position_coffre() -> Vector2:
-	return centre_salle() + Vector2(0, -50)
+	return centre_salle() + Vector2(0, -72)
 
 
 func _coffre(delta: float) -> void:
 	if not salle().get("coffre", false):
 		return
-	var dessus := joueur.position.distance_to(position_coffre()) < 14.0
+	var dessus := joueur.position.distance_to(position_coffre()) < 20.0
 	if dessus and joueur.pieces > 0:
 		_rythme_coffre -= delta
 		if _rythme_coffre <= 0.0:
@@ -448,7 +473,7 @@ func _passer_porte(nom: String) -> void:
 	salle_actuelle += etage.DIRECTIONS[nom]
 	var opposee: String = {"haut": "bas", "bas": "haut", "gauche": "droite", "droite": "gauche"}[nom]
 	var entree: Vector2 = _portes[opposee]
-	joueur.position = entree + (centre_salle() - entree).normalized() * 22.0
+	joueur.position = entree + (centre_salle() - entree).normalized() * 34.0
 	_charger_salle()
 
 
@@ -485,13 +510,13 @@ func _draw() -> void:
 		var doree: bool = voisine["type"] == "objet" or salle()["type"] == "objet"
 		var p: Vector2 = _portes[nom]
 		var horizontale: bool = nom == "haut" or nom == "bas"
-		var taille := Vector2(28, T) if horizontale else Vector2(T, 28)
+		var taille := Vector2(40, 22) if horizontale else Vector2(22, 40)
 		var decal := Vector2.ZERO
 		match nom:
-			"haut": decal = Vector2(0, -T / 2.0)
-			"bas": decal = Vector2(0, T / 2.0)
-			"gauche": decal = Vector2(-T / 2.0, 0)
-			"droite": decal = Vector2(T / 2.0, 0)
+			"haut": decal = Vector2(0, -11)
+			"bas": decal = Vector2(0, 11)
+			"gauche": decal = Vector2(-11, 0)
+			"droite": decal = Vector2(11, 0)
 		var r := Rect2(p + decal - taille / 2.0, taille)
 		if vers_boss:
 			draw_rect(r.grow(2), Color("#8a1010"))
@@ -510,32 +535,40 @@ func _draw() -> void:
 	# Roches
 	for c in _roches:
 		var p := ORIGINE + Vector2(c) * T
-		draw_rect(Rect2(p + Vector2(1, 2), Vector2(T - 2, T - 2)), Color("#140a0a"))
-		draw_rect(Rect2(p + Vector2(1, 0), Vector2(T - 2, T - 3)), Color("#5c4a46"))
-		draw_rect(Rect2(p + Vector2(3, 2), Vector2(5, 3)), Color("#7a6862"))
+		draw_rect(Rect2(p + Vector2(2, 5), Vector2(T - 4, T - 5)), Color("#140a0a"))
+		draw_rect(Rect2(p + Vector2(2, 1), Vector2(T - 4, T - 6)), Color("#5c4a46"))
+		draw_rect(Rect2(p + Vector2(4, 0), Vector2(T - 8, 2)), Color("#5c4a46"))
+		draw_rect(Rect2(p + Vector2(5, 4), Vector2(10, 5)), Color("#7a6862"))
+		draw_rect(Rect2(p + Vector2(18, 14), Vector2(6, 3)), Color("#4a3a36"))
 	# Trappe vers l'etage suivant
 	if trappe_active:
-		var c := centre_salle()
+		var c := Vector2.ZERO
+		draw_set_transform(centre_salle(), 0.0, Vector2(1.6, 1.6))
 		draw_rect(Rect2(c - Vector2(11, 9), Vector2(22, 18)), Color("#5a3a1e"))
 		draw_rect(Rect2(c - Vector2(9, 7), Vector2(18, 14)), Color("#050203"))
 		for i in 3:
 			draw_line(c + Vector2(-7, -4 + i * 4), c + Vector2(7, -4 + i * 4), Color("#2a1a10"), 1.0)
+		draw_set_transform(Vector2.ZERO)
 	# Coffre de depot (boutique)
 	if salle().get("coffre", false):
-		var p := position_coffre()
+		var p := Vector2.ZERO
+		draw_set_transform(position_coffre(), 0.0, Vector2(1.6, 1.6))
 		draw_rect(Rect2(p - Vector2(10, 6), Vector2(20, 13)), Color("#3a2410"))
 		draw_rect(Rect2(p - Vector2(9, 5), Vector2(18, 5)), Color("#7a4a1e"))
 		draw_rect(Rect2(p - Vector2(9, 0), Vector2(18, 6)), Color("#6a3a14"))
 		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color("#e0b030"))
+		draw_set_transform(Vector2.ZERO)
 	# Le Bateleur (marchand)
 	if salle()["type"] == "boutique":
-		var m := centre_salle() + Vector2(0, -15)
+		var m := Vector2.ZERO
+		draw_set_transform(centre_salle() + Vector2(0, -22), 0.0, Vector2(1.6, 1.6))
 		draw_circle(m + Vector2(0, 6), 6, Color(0, 0, 0, 0.35))
 		draw_circle(m, 7, Color("#6a2a8a"))
 		draw_rect(Rect2(m + Vector2(-8, -11), Vector2(16, 3)), Color("#2a1030"))
 		draw_rect(Rect2(m + Vector2(-5, -16), Vector2(10, 6)), Color("#2a1030"))
 		draw_circle(m + Vector2(-2, -1), 1.2, Color.WHITE)
 		draw_circle(m + Vector2(2, -1), 1.2, Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
 
 
 func _touche(centre: Vector2, texte: String) -> void:
@@ -558,22 +591,22 @@ func _dessiner_commandes() -> void:
 	var craie := Color(0.95, 0.85, 0.75, 0.22)
 	var c := centre_salle()
 	# Se deplacer : Z Q S D
-	var g := c + Vector2(-120, -20)
+	var g := c + Vector2(-130, -20)
 	_touche(g + Vector2(0, -18), "Z")
 	_touche(g + Vector2(-18, 0), "Q")
 	_touche(g, "S")
 	_touche(g + Vector2(18, 0), "D")
 	draw_string(police, g + Vector2(-40, 26), "Se déplacer", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, craie)
 	# Tirer : fleches
-	var d := c + Vector2(120, -20)
+	var d := c + Vector2(130, -20)
 	_touche(d + Vector2(0, -18), "↑")
 	_touche(d + Vector2(-18, 0), "←")
 	_touche(d, "↓")
 	_touche(d + Vector2(18, 0), "→")
 	draw_string(police, d + Vector2(-40, 26), "Tirer", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, craie)
 	# Bombe
-	var b := c + Vector2(0, 48)
+	var b := c + Vector2(0, 50)
 	_touche(b, "E")
 	draw_string(police, b + Vector2(-40, 20), "Bombe", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, craie)
-	draw_string(police, Vector2(ORIGINE.x, c.y + 92), "Manette : stick gauche pour bouger, stick droit ou A B X Y pour tirer, LB pour une bombe",
+	draw_string(police, Vector2(ORIGINE.x, c.y + 98), "Manette : stick gauche pour bouger, stick droit ou A B X Y pour tirer, LB pour une bombe",
 		HORIZONTAL_ALIGNMENT_CENTER, COLONNES * T, 8, craie)

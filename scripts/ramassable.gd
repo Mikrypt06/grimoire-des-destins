@@ -18,6 +18,7 @@ func vers_donnees() -> Dictionary:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.6, 1.6))
 	var police := ThemeDB.fallback_font
 	var flotte := sin(_temps * 3.0) * 1.0
 	match genre:
@@ -50,4 +51,5 @@ func _draw() -> void:
 			draw_circle(Vector2(-1.5, h - 1.5), 1.5, Color(1, 1, 1, 0.8))
 	if prix > 0:
 		var t := "%d" % prix
-		draw_string(police, Vector2(-10, 18), t, HORIZONTAL_ALIGNMENT_CENTER, 20, 8, Color("#f2c230"))
+		draw_set_transform(Vector2.ZERO)
+		draw_string(police, Vector2(-10, 24), t, HORIZONTAL_ALIGNMENT_CENTER, 20, 8, Color("#f2c230"))

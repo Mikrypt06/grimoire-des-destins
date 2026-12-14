@@ -92,7 +92,7 @@
   "bombes": {
     "_note": "Rayon en pixels, meche en secondes ; degats au joueur en demi-coeurs.",
     "meche": 1.5,
-    "rayon": 36,
+    "rayon": 50,
     "degats_ennemis": 12,
     "degats_joueur": 2
   },
