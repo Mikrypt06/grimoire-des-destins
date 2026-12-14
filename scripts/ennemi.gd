@@ -27,7 +27,7 @@ func _ready() -> void:
 	vitesse = float(s["vitesse"])
 	degats_contact = int(s["degats_contact"])
 	couleur = Color(s["couleur"])
-	rayon = 10.0 if type == "Braise" else 8.5
+	rayon = float(s.get("rayon", 10.0 if type == "Braise" else 8.5))
 	collision_layer = Jeu.COUCHE_ENNEMIS
 	collision_mask = Jeu.COUCHE_MURS
 	var forme := CollisionShape2D.new()

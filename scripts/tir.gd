@@ -16,6 +16,7 @@ var perforant := false  # traverse les ennemis
 var poison := false
 var brulure := false
 var comete := false  # laisse une trainee d'etoiles qui blesse
+var page := false  # dessine une page de grimoire (tirs de La Papesse)
 var duree_vie := 0.0  # > 0 : tir immobile qui disparait apres ce delai (etoiles de la Comete)
 
 var _touches := []  # ennemis deja touches (tir perforant)
@@ -126,5 +127,13 @@ func _draw() -> void:
 	# Ombre au sol, puis le tir au-dessus a sa hauteur.
 	draw_circle(Vector2(0, 2), rayon * 0.8, Color(0, 0, 0, 0.35))
 	var p := Vector2(0, -_hauteur)
+	if page:
+		draw_set_transform(p, _velocite.angle() + _parcouru * 0.04, Vector2.ONE)
+		draw_rect(Rect2(-4, -3, 8, 6), Color("#f3ead2"))
+		draw_rect(Rect2(-4, -3, 8, 6), Color("#7a2030"), false, 1.0)
+		draw_line(Vector2(-2, -1), Vector2(2, -1), Color("#7a2030"), 1.0)
+		draw_line(Vector2(-2, 1), Vector2(2, 1), Color("#7a2030"), 1.0)
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_circle(p, rayon, couleur)
 	draw_circle(p + Vector2(-1, -1), rayon * 0.4, Color(1, 1, 1, 0.8))

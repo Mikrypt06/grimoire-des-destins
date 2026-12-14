@@ -8,6 +8,7 @@ const HUD := preload("res://scripts/hud.gd")
 const ETAGE := preload("res://scripts/etage.gd")
 const RAMASSABLE := preload("res://scripts/ramassable.gd")
 const BOMBE := preload("res://scripts/bombe.gd")
+const PAPESSE := preload("res://scripts/papesse.gd")
 
 const T := 32  # taille d'une case
 const COLONNES := 13  # comme une salle d'Isaac : 13 x 7 cases
@@ -204,7 +205,7 @@ func _charger_salle() -> void:
 	_corps_roches.clear()
 	_roches.clear()
 	for n in get_children():
-		if n is Area2D or n.is_in_group("ennemis") or n.is_in_group("ramassables") or n.is_in_group("bombes"):
+		if n is Area2D or n.is_in_group("ennemis") or n.is_in_group("ramassables") or n.is_in_group("bombes") or n.has_method("est_sceau"):
 			n.remove_from_group("ennemis")
 			n.remove_from_group("ramassables")
 			n.queue_free()
@@ -282,14 +283,24 @@ func _placer_roches(rng: RandomNumberGenerator, detruites: Array) -> void:
 		_corps_roches.append(_ajouter_bloc(Rect2(ORIGINE + Vector2(c) * T, Vector2(T, T))))
 
 
+func _placer_boss() -> void:
+	var b := PAPESSE.new()
+	b.position = centre_salle() + Vector2(0, -50)
+	b.cible = joueur
+	b.vaincu.connect(_sur_ennemi_vaincu)
+	add_child(b)
+	if numero_etage >= 2:
+		b.pv *= float(Jeu.reglages["ennemis"]["Papesse"].get("pv_etage_2", 1.3))
+		b.pv_max = b.pv
+	montrer_message(b.nom, "Les portes se scellent.")
+
+
 func _placer_ennemis(s: Dictionary) -> void:
-	var nombre: int
 	if s["type"] == "boss":
-		# En attendant La Papesse : une salle de gardiens plus dure.
-		nombre = 7 + numero_etage
-	else:
-		nombre = mini(2 + int(s["distance"]) + numero_etage - 1, 7)
-	var etincelles: bool = s["type"] == "boss" or numero_etage >= 2 or int(s["distance"]) >= 2
+		_placer_boss()
+		return
+	var nombre: int = mini(2 + int(s["distance"]) + numero_etage - 1, 7)
+	var etincelles: bool = numero_etage >= 2 or int(s["distance"]) >= 2
 	var places := 0
 	var essais := 0
 	while places < nombre and essais < 300:

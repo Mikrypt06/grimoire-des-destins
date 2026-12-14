@@ -43,6 +43,7 @@ func _draw() -> void:
 	_minimap()
 	_ressources(j, police)
 	_stats(j, police)
+	_barre_boss(police)
 	if jeu.message_temps > 0.0 and j.pv > 0:
 		var a := clampf(jeu.message_temps / 0.5, 0.0, 1.0)
 		draw_rect(Rect2(106, 226, 300, 34), Color(0, 0, 0, 0.7 * a))
@@ -178,3 +179,17 @@ func _stats(j, police: Font) -> void:
 			var texte := ("%+.2f" % ecart).replace(".", ",")
 			draw_string(police, Vector2(40, y + 7), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, couleur)
 		y += 9.0
+
+
+## Barre de vie du boss, en bas de l'ecran.
+func _barre_boss(police: Font) -> void:
+	var boss := get_tree().get_nodes_in_group("boss")
+	if boss.is_empty():
+		return
+	var b = boss[0]
+	if b.pv <= 0.0:
+		return
+	var r := Rect2(156, 268, 200, 8)
+	draw_rect(r.grow(1), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(b.pv / b.pv_max, 0.0, 1.0), r.size.y)), Color("#b02040"))
+	draw_string(police, Vector2(156, 264), b.nom, HORIZONTAL_ALIGNMENT_CENTER, 200, 8, Color("#f3e6c8"))

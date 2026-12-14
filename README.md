@@ -2,7 +2,7 @@
 
 Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot 4.8** et jouable dans le navigateur.
 
-## État actuel : étapes 0 à 4 du plan de prototype (+ sauvegarde du Coffre)
+## État actuel : étapes 0 à 5 du plan de prototype (+ sauvegarde du Coffre)
 
 Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du personnage sont affichées à gauche avec une icône chacune ; quand un objet en modifie une, l'écart s'affiche quelques secondes à côté (vert en hausse, rouge en baisse).
 
@@ -11,9 +11,9 @@ Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du person
 - Salle d'objet derrière une porte dorée (il faut une clé) et boutique du Bateleur, chacune dans un cul-de-sac. Une salle de combat garantit une clé.
 - Butin des salles vidées : pièces d'argent (1), d'or (5) et de platine (10), plafond 99 ; bombes, clés, demi-cœurs.
 - Bombes posables : elles blessent et cassent les roches, qui restent cassées.
-- Boutique : 2 objets, une clé, un demi-cœur. Le Coffre (8 fois sur 10) met les pièces à l'abri ; ce total est sauvegardé.
+- Boutique : 2 objets, une clé, un demi-cœur. Le Coffre (8 fois sur 10, dans un coin) : chaque poussée contre lui met une pièce à l'abri ; ce total est sauvegardé.
 - 8 objets avec leurs tags : Comète, Aiguillon du Scorpion, Arc du Sagittaire, Plume de faucon, Cœur de braise, Racine d'argile, Dé d'ivoire, Bourse sans fond. Le tirage favorise un peu les tags déjà possédés.
-- Salle du boss (en attendant La Papesse : une salle de gardiens) qui laisse un objet, puis une trappe vers l'étage II.
+- Boss : II - La Papesse (150 PV, 4 patterns : pages en éventail, spirale de pages, sceaux au sol, disparition puis cercle de pages ; plus rapide sous la moitié de ses PV, plus solide à l'étage II). Les portes restent scellées pendant le combat ; elle laisse un objet, puis une trappe mène à l'étage suivant.
 - Minimap : boss en rouge, salle d'objet en or, boutique en vert.
 
 ## Contrôles

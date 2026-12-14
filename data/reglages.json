@@ -60,6 +60,14 @@
       "cadence_tir": 0.6,
       "vitesse_tir": 120.0,
       "degats_tir": 1
+    },
+    "Papesse": {
+      "pv": 150.0,
+      "vitesse": 30.0,
+      "degats_contact": 1,
+      "couleur": "#3a2a6a",
+      "rayon": 16.0,
+      "pv_etage_2": 1.3
     }
   },
   "depart": {

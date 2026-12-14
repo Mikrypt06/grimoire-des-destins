@@ -110,6 +110,27 @@ func _lancer() -> void:
 	main.salle_actuelle = main.etage.boss
 	main._charger_salle()
 	await _attendre(2)
+	var boss: Array = main.get_tree().get_nodes_in_group("boss")
+	_verifier(boss.size() == 1 and boss[0].nom == "II - La Papesse", "La Papesse attend dans la salle du boss")
+	_verifier(not main.portes_ouvertes, "les portes sont scellees pendant le combat")
+	var papesse = boss[0]
+	j._invincible = 99.0
+	for pat in ["eventail", "spirale", "sceaux", "deplacement"]:
+		papesse._dernier = ""
+		papesse._choisir_pattern()
+		papesse._etat = {"deplacement": "disparition"}.get(pat, pat)
+		await _attendre(150)
+	var pages := 0
+	for n in main.get_children():
+		if n is Area2D and n.page:
+			pages += 1
+	_verifier(pages > 0, "La Papesse lance des pages (%d en vol)" % pages)
+	_verifier(papesse.pv > 0 and is_instance_valid(papesse), "les 4 patterns s'enchainent sans erreur")
+	papesse._etat = "pause"
+	papesse._alpha = 1.0
+	papesse.recevoir_degats(papesse.pv_max * 0.6)
+	_verifier(papesse.enragee(), "sous la moitie de ses PV, La Papesse accelere")
+	j._invincible = 0.0
 	for e in main.get_tree().get_nodes_in_group("ennemis"):
 		e.recevoir_degats(999)
 	await _attendre(3)
