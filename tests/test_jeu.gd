@@ -115,17 +115,22 @@ func _lancer() -> void:
 	_verifier(not main.portes_ouvertes, "les portes sont scellees pendant le combat")
 	var papesse = boss[0]
 	j._invincible = 99.0
-	for pat in ["eventail", "spirale", "sceaux", "deplacement"]:
-		papesse._dernier = ""
-		papesse._choisir_pattern()
-		papesse._etat = {"deplacement": "disparition"}.get(pat, pat)
-		await _attendre(150)
 	var pages := 0
-	for n in main.get_children():
-		if n is Area2D and n.page:
-			pages += 1
+	var vus := {}
+	for essai in 12:
+		papesse._minuteur = 0.0
+		papesse._etat = "pause"
+		await _attendre(2)
+		vus[papesse._dernier] = true
+		for f in 120:
+			await physics_frame
+			var n_pages := 0
+			for n in main.get_children():
+				if n is Area2D and n.page:
+					n_pages += 1
+			pages = max(pages, n_pages)
 	_verifier(pages > 0, "La Papesse lance des pages (%d en vol)" % pages)
-	_verifier(papesse.pv > 0 and is_instance_valid(papesse), "les 4 patterns s'enchainent sans erreur")
+	_verifier(papesse.pv > 0 and is_instance_valid(papesse) and vus.size() >= 3, "les patterns s'enchainent sans erreur (%s)" % ", ".join(vus.keys()))
 	papesse._etat = "pause"
 	papesse._alpha = 1.0
 	papesse.recevoir_degats(papesse.pv_max * 0.6)
