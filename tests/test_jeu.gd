@@ -164,6 +164,9 @@ func _lancer() -> void:
 	var portee_avant: float = j.portee
 	j.ajouter_objet("arc")
 	_verifier(j.portee > portee_avant and j.effets.has("perforant"), "l'Arc du Sagittaire augmente la portee et rend les tirs perforants")
+	for k in 3:
+		await process_frame
+	_verifier(main.hud._ecarts.has("portee") and main.hud._ecarts["portee"][0] > 0.9 and main.hud._ecarts["cadence"][0] < 0.0, "l'interface affiche +1,00 en portee et une baisse de cadence")
 	var pv_max_avant: int = j.pv_max
 	j.ajouter_objet("racine")
 	_verifier(j.pv_max == pv_max_avant + 2, "la Racine d'argile ajoute un receptacle")

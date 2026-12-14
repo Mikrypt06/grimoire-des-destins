@@ -4,7 +4,7 @@ Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot
 
 ## État actuel : étapes 0 à 4 du plan de prototype (+ sauvegarde du Coffre)
 
-Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du personnage sont affichées à gauche (vert : en hausse, rouge : en baisse).
+Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du personnage sont affichées à gauche avec une icône chacune ; quand un objet en modifie une, l'écart s'affiche quelques secondes à côté (vert en hausse, rouge en baisse).
 
 - Aren se déplace (avec inertie) et tire dans 4 directions. Les tirs héritent de son mouvement et retombent au sol.
 - Un étage généré au hasard : 8 à 10 salles, salle de départ toujours vide (commandes dessinées au sol au premier étage), boss au bout du chemin le plus long.

@@ -115,19 +115,66 @@ func _ressources(j, police: Font) -> void:
 
 
 ## Statistiques du personnage, sur l'echelle du document de conception (reference 3,00).
+## Une icone par statistique ; quand un objet la modifie, l'ecart s'affiche un moment a cote.
+const STATS := ["vitesse", "cadence", "degats", "portee", "vitesse_tirs", "chance"]
+const DUREE_ECART := 3.0
+var _stats_precedentes := {}
+var _ecarts := {}  # stat -> [ecart, temps restant]
+
+
+func _suivre_ecarts(j, delta: float) -> void:
+	for k in STATS:
+		var v: float = j.stats_affichees.get(k, 0.0)
+		if _stats_precedentes.has(k) and abs(v - _stats_precedentes[k]) > 0.001:
+			_ecarts[k] = [v - _stats_precedentes[k], DUREE_ECART]
+		_stats_precedentes[k] = v
+	for k in _ecarts.keys():
+		_ecarts[k][1] -= delta
+		if _ecarts[k][1] <= 0.0:
+			_ecarts.erase(k)
+
+
+func _icone(k: String, p: Vector2) -> void:
+	var c := Color("#d8c8b8")
+	match k:
+		"vitesse":  # botte
+			draw_rect(Rect2(p + Vector2(-1, -3), Vector2(3, 5)), c)
+			draw_rect(Rect2(p + Vector2(-1, 1), Vector2(5, 2)), c)
+		"cadence":  # deux larmes
+			draw_circle(p + Vector2(-2, 1), 1.6, c)
+			draw_circle(p + Vector2(2, -1), 1.6, c)
+			draw_line(p + Vector2(-2, -1), p + Vector2(-2, -3), c, 1.0)
+			draw_line(p + Vector2(2, -3), p + Vector2(2, -4), c, 1.0)
+		"degats":  # epee
+			draw_line(p + Vector2(-3, 3), p + Vector2(3, -3), c, 1.0)
+			draw_line(p + Vector2(-3, 0), p + Vector2(0, 3), c, 1.0)
+		"portee":  # cible
+			draw_arc(p, 3.2, 0, TAU, 12, c, 1.0)
+			draw_circle(p, 1.0, c)
+		"vitesse_tirs":  # fleche
+			draw_line(p + Vector2(-3, 0), p + Vector2(3, 0), c, 1.0)
+			draw_line(p + Vector2(3, 0), p + Vector2(1, -2), c, 1.0)
+			draw_line(p + Vector2(3, 0), p + Vector2(1, 2), c, 1.0)
+		"chance":  # trefle
+			draw_circle(p + Vector2(0, -2), 1.5, c)
+			draw_circle(p + Vector2(-2, 0), 1.5, c)
+			draw_circle(p + Vector2(2, 0), 1.5, c)
+			draw_line(p + Vector2(0, 0), p + Vector2(0, 3), c, 1.0)
+
+
 func _stats(j, police: Font) -> void:
-	var lignes := [["Vitesse", "vitesse"], ["Cadence", "cadence"], ["Dégâts", "degats"],
-		["Portée", "portee"], ["V. tirs", "vitesse_tirs"], ["Chance", "chance"]]
+	_suivre_ecarts(j, get_process_delta_time())
 	var y := 58.0
-	draw_rect(Rect2(4, y - 2, 58, lignes.size() * 9 + 4), Color(0, 0, 0, 0.45))
-	for l in lignes:
-		var v: float = j.stats_affichees.get(l[1], 0.0)
-		var base: float = float(j._stats_base.get(l[1], v))
-		var couleur := Color("#f3e6c8")
-		if v > base + 0.001:
-			couleur = Color("#8ae07a")
-		elif v < base - 0.001:
-			couleur = Color("#e07a6a")
-		draw_string(police, Vector2(7, y + 7), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#b8a898"))
-		draw_string(police, Vector2(38, y + 7), ("%.2f" % v).replace(".", ","), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, couleur)
+	draw_rect(Rect2(4, y - 2, 34, STATS.size() * 9 + 4), Color(0, 0, 0, 0.45))
+	for k in STATS:
+		var v: float = j.stats_affichees.get(k, 0.0)
+		_icone(k, Vector2(10, y + 4))
+		draw_string(police, Vector2(16, y + 7), ("%.2f" % v).replace(".", ","), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color.WHITE)
+		if _ecarts.has(k):
+			var ecart: float = _ecarts[k][0]
+			var alpha := clampf(_ecarts[k][1] / 0.8, 0.0, 1.0)
+			var couleur := Color("#8ae07a") if ecart > 0.0 else Color("#e07a6a")
+			couleur.a = alpha
+			var texte := ("%+.2f" % ecart).replace(".", ",")
+			draw_string(police, Vector2(40, y + 7), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, couleur)
 		y += 9.0
