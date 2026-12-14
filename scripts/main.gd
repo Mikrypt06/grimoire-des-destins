@@ -33,7 +33,8 @@ var message_titre := ""
 var message_texte := ""
 var message_temps := 0.0
 var _rythme_coffre := 0.0
-var _coffre_modifie := false
+var _anim_coffre := 0.0  # piece qui saute dans le coffre
+var _corps_coffre: Node = null
 
 
 func _ready() -> void:
@@ -219,6 +220,11 @@ func _charger_salle() -> void:
 		_placer_ennemis(s)
 	portes_ouvertes = s["nettoyee"]
 	trappe_active = s["type"] == "boss" and s["nettoyee"]
+	if _corps_coffre:
+		_corps_coffre.queue_free()
+		_corps_coffre = null
+	if s.get("coffre", false):
+		_corps_coffre = _ajouter_bloc(Rect2(position_coffre() - Vector2(15, 10), Vector2(30, 20)))
 	if s["type"] == "boutique":
 		montrer_message("Le Bateleur", "Approche, voyageur. Touche un article pour l'acheter.")
 	queue_redraw()
@@ -424,27 +430,28 @@ func _ramasser() -> void:
 		n.queue_free()
 
 
-## Coffre de depot (boutique) : en restant dessus, les pieces passent une a une a l'abri.
+## Coffre de depot (boutique), dans un coin. C'est un obstacle : chaque poussee contre lui
+## y depose une seule piece, comme la machine a dons d'Isaac.
 func position_coffre() -> Vector2:
-	return centre_salle() + Vector2(0, -72)
+	return ORIGINE + Vector2(T * 1.5, T * 1.5)
 
 
 func _coffre(delta: float) -> void:
+	_rythme_coffre = maxf(0.0, _rythme_coffre - delta)
+	_anim_coffre = maxf(0.0, _anim_coffre - delta)
 	if not salle().get("coffre", false):
 		return
-	var dessus := joueur.position.distance_to(position_coffre()) < 20.0
-	if dessus and joueur.pieces > 0:
-		_rythme_coffre -= delta
-		if _rythme_coffre <= 0.0:
-			_rythme_coffre = 0.07
-			joueur.pieces -= 1
-			Jeu.sauvegarde["pieces_abri"] = int(Jeu.sauvegarde["pieces_abri"]) + 1
-			_coffre_modifie = true
-			joueur.pv_changes.emit()
-	elif _coffre_modifie:
-		_coffre_modifie = false
+	var vers_coffre := position_coffre() - joueur.position
+	var contre := vers_coffre.length() < 28.0 and joueur.velocity.dot(vers_coffre.normalized()) > -5.0 \
+		and Input.get_vector("gauche", "droite", "haut", "bas").dot(vers_coffre.normalized()) > 0.3
+	if contre and joueur.pieces > 0 and _rythme_coffre <= 0.0:
+		_rythme_coffre = float(Jeu.reglages["boutique"].get("rythme_coffre", 0.4))
+		_anim_coffre = 0.35
+		joueur.pieces -= 1
+		Jeu.sauvegarde["pieces_abri"] = int(Jeu.sauvegarde["pieces_abri"]) + 1
 		Jeu.enregistrer()
-		montrer_message("Coffre de prévoyance", "%d pièces à l'abri au total." % int(Jeu.sauvegarde["pieces_abri"]))
+		joueur.pv_changes.emit()
+		queue_redraw()
 
 
 func _sur_pose_bombe(pos: Vector2) -> void:
@@ -575,6 +582,9 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2(9, 5), Vector2(18, 5)), Color("#7a4a1e"))
 		draw_rect(Rect2(p - Vector2(9, 0), Vector2(18, 6)), Color("#6a3a14"))
 		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color("#e0b030"))
+		if _anim_coffre > 0.0:
+			var k := 1.0 - _anim_coffre / 0.35
+			draw_circle(p + Vector2(0, -8 - sin(k * PI) * 8.0), 2.0, Color("#b8c0c8"))
 		draw_set_transform(Vector2.ZERO)
 	# Le Bateleur (marchand)
 	if salle()["type"] == "boutique":

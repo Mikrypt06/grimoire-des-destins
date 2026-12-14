@@ -199,15 +199,20 @@ func _lancer() -> void:
 	await _attendre(3)
 	_verifier(j.cles == 1 and j.pieces == 10 - int(jeu_global.reglages["boutique"]["prix_cle"]), "acheter une cle retire son prix")
 
-	# Coffre : deposer des pieces, qui sont sauvegardees
+	# Coffre : dans un coin ; chaque poussee depose une seule piece, qui est sauvegardee.
 	et.salles[et.boutique]["coffre"] = true
+	main._charger_salle()
+	await _attendre(2)
+	_verifier(main.position_coffre().distance_to(main.centre_salle()) > 150.0, "le Coffre est dans un coin de la boutique")
 	var abri_avant: int = int(jeu_global.sauvegarde["pieces_abri"])
 	j.pieces = 3
-	j.position = main.position_coffre()
-	await _attendre(40)
-	_verifier(j.pieces == 0 and int(jeu_global.sauvegarde["pieces_abri"]) == abri_avant + 3, "le Coffre met les pieces a l'abri")
-	j.position = main.centre_salle()
-	await _attendre(2)
+	j.position = main.position_coffre() + Vector2(30, 0)
+	Input.action_press("gauche")
+	await _attendre(10)
+	_verifier(j.pieces == 2, "une poussee contre le Coffre depose une seule piece (%d)" % j.pieces)
+	await _attendre(60)
+	Input.action_release("gauche")
+	_verifier(j.pieces == 0 and int(jeu_global.sauvegarde["pieces_abri"]) == abri_avant + 3, "en continuant a pousser, les pieces passent une a une")
 	var relu = JSON.parse_string(FileAccess.get_file_as_string(jeu_global.FICHIER_SAUVEGARDE))
 	_verifier(relu is Dictionary and int(relu["pieces_abri"]) == abri_avant + 3, "les pieces a l'abri sont enregistrees")
 

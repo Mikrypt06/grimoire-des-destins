@@ -110,7 +110,7 @@ func _ressources(j, police: Font) -> void:
 	draw_rect(Rect2(7, y + 21, 5, 2), Color("#e0b030"))
 	draw_string(police, Vector2(14, y + 25), "%02d" % j.cles, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
 	if jeu.salle().get("coffre", false):
-		draw_string(police, Vector2(0, 283), "Coffre : %d pièces à l'abri  -  reste dessus pour déposer" % int(Jeu.sauvegarde["pieces_abri"]),
+		draw_string(police, Vector2(0, 283), "Coffre : %d pièces à l'abri  -  pousse contre lui pour déposer une pièce" % int(Jeu.sauvegarde["pieces_abri"]),
 			HORIZONTAL_ALIGNMENT_CENTER, 512, 8, Color("#e0b030"))
 
 

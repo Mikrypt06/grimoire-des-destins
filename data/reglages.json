@@ -100,12 +100,13 @@
     }
   },
   "boutique": {
-    "_note": "Prix en pieces. Le Coffre de depot apparait dans la boutique avec cette probabilite.",
+    "_note": "Prix en pieces. Le Coffre de depot apparait dans la boutique avec cette probabilite ; en poussant contre lui, une piece est deposee toutes les rythme_coffre secondes.",
     "prix_objet": 15,
     "prix_cle": 5,
     "prix_bombe": 5,
     "prix_coeur": 3,
-    "chance_coffre": 0.8
+    "chance_coffre": 0.8,
+    "rythme_coffre": 0.4
   },
   "bombes": {
     "_note": "Rayon en pixels, meche en secondes ; degats au joueur en demi-coeurs.",
