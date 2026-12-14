@@ -2,7 +2,7 @@
 
 Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot 4.8** et jouable dans le navigateur.
 
-## État actuel : étapes 0 à 5 du plan de prototype (+ sauvegarde du Coffre)
+## État actuel : les 7 étapes du plan de prototype (0 à 6)
 
 Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du personnage sont affichées à gauche avec une icône chacune ; quand un objet en modifie une, l'écart s'affiche quelques secondes à côté (vert en hausse, rouge en baisse).
 
@@ -15,6 +15,7 @@ Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du person
 - 8 objets avec leurs tags : Comète, Aiguillon du Scorpion, Arc du Sagittaire, Plume de faucon, Cœur de braise, Racine d'argile, Dé d'ivoire, Bourse sans fond. Le tirage favorise un peu les tags déjà possédés.
 - Boss : II - La Papesse (100 PV, 4 patterns : pages en éventail, spirale de pages, sceaux au sol, disparition puis cercle de pages ; même rythme du début à la fin, plus solide à l'étage II). Les portes restent scellées pendant le combat ; elle laisse un objet, puis une trappe mène à l'étage suivant.
 - Minimap : boss en rouge, salle d'objet en or, boutique en vert.
+- Le Grimoire (Tab ou Select) : 8 objectifs en cartes d'arcane, grisées tant qu'elles ne sont pas accomplies, et les objets découverts (nom et image seulement). Les objectifs, les objets vus, les pièces à l'abri et quelques compteurs sont sauvegardés. Les objectifs sont dans `data/objectifs.json` ; ils ne débloquent encore rien.
 
 ## Contrôles
 
@@ -23,6 +24,7 @@ Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du person
 | Se déplacer | Z Q S D (AZERTY) ou W A S D (QWERTY) | Stick gauche ou croix |
 | Tirer | Flèches | Stick droit, ou A (bas), B (droite), X (gauche), Y (haut) |
 | Poser une bombe | E | LB |
+| Ouvrir le Grimoire (pause) | Tab | Select |
 | Recommencer après la mort | R ou Entrée | Start |
 
 ## Régler le jeu sans toucher au code

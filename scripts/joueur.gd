@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal pv_changes
 signal mort
+signal touche
 signal pose_bombe(position: Vector2)
 
 const TIR := preload("res://scripts/tir.gd")
@@ -194,6 +195,7 @@ func recevoir_degats(quantite: float) -> void:
 	if _invincible > 0.0 or pv <= 0:
 		return
 	pv = max(0, pv - int(quantite))
+	touche.emit()
 	_invincible = float(Jeu.reglages.get("invincibilite_apres_coup", 1.0))
 	pv_changes.emit()
 	if pv <= 0:

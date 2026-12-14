@@ -1,0 +1,11 @@
+{
+  "_note": "Objectifs du Grimoire (document de conception, section 4.7). Chaque objectif est une carte, grisee tant qu'elle n'est pas accomplie. Pour l'instant ils ne debloquent rien : ils sont seulement enregistres.",
+  "papesse":     {"nom": "La Papesse", "texte": "Vaincre II - La Papesse.", "arcane": "II"},
+  "chapitre1":   {"nom": "Les braises", "texte": "Terminer le chapitre 1.", "arcane": "I"},
+  "intouchable": {"nom": "La Tempérance", "texte": "Finir un étage sans être touché.", "arcane": "XIV"},
+  "platine":     {"nom": "L'éclat", "texte": "Ramasser une pièce de platine.", "arcane": "XIX"},
+  "prevoyance":  {"nom": "La Prévoyance", "texte": "Avoir 25 pièces à l'abri au Coffre.", "arcane": "IV"},
+  "client":      {"nom": "Le Bateleur", "texte": "Acheter un objet en boutique.", "arcane": "I"},
+  "demolisseur": {"nom": "La Tour", "texte": "Casser 10 roches avec des bombes.", "arcane": "XVI"},
+  "collection":  {"nom": "L'Ermite", "texte": "Découvrir 5 objets différents.", "arcane": "IX"}
+}

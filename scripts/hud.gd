@@ -2,9 +2,18 @@ extends Node2D
 ## Interface : coeurs, etage, minimap, messages de mort et de fin.
 
 var jeu: Node2D
+var grimoire_ouvert := false
+
+
+func _ready() -> void:
+	# L'interface continue de tourner quand le jeu est en pause (Grimoire ouvert).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("grimoire") and jeu and jeu.joueur.pv > 0 and not jeu.victoire:
+		grimoire_ouvert = not grimoire_ouvert
+		get_tree().paused = grimoire_ouvert
 	queue_redraw()
 
 
@@ -49,6 +58,9 @@ func _draw() -> void:
 		draw_rect(Rect2(106, 226, 300, 34), Color(0, 0, 0, 0.7 * a))
 		draw_string(police, Vector2(106, 240), jeu.message_titre, HORIZONTAL_ALIGNMENT_CENTER, 300, 10, Color(1, 0.8, 0.4, a))
 		draw_string(police, Vector2(106, 254), jeu.message_texte, HORIZONTAL_ALIGNMENT_CENTER, 300, 8, Color(0.95, 0.9, 0.8, a))
+	if grimoire_ouvert:
+		_dessiner_grimoire(police)
+		return
 	if j.pv <= 0:
 		draw_rect(Rect2(0, 0, 512, 288), Color(0, 0, 0, 0.6))
 		draw_string(police, Vector2(0, 128), "Le destin s'est refermé", HORIZONTAL_ALIGNMENT_CENTER, 512, 16, Color("#e0533a"))
@@ -193,3 +205,53 @@ func _barre_boss(police: Font) -> void:
 	draw_rect(r.grow(1), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(b.pv / b.pv_max, 0.0, 1.0), r.size.y)), Color("#b02040"))
 	draw_string(police, Vector2(156, 264), b.nom, HORIZONTAL_ALIGNMENT_CENTER, 200, 8, Color("#f3e6c8"))
+
+
+## Le Grimoire : a gauche les objectifs (une carte d'arcane chacun, grisee tant qu'elle n'est pas
+## accomplie), a droite les objets decouverts (nom et image seulement, jamais l'effet).
+func _dessiner_grimoire(police: Font) -> void:
+	draw_rect(Rect2(0, 0, 512, 288), Color(0, 0, 0, 0.75))
+	var livre := Rect2(24, 14, 464, 260)
+	draw_rect(livre.grow(4), Color("#2a1030"))
+	draw_rect(livre, Color("#e8dcc0"))
+	draw_line(Vector2(256, 18), Vector2(256, 270), Color("#a89070"), 2.0)
+	var encre := Color("#3a2418")
+	var pale := Color(0.45, 0.38, 0.3, 0.55)
+	draw_string(police, Vector2(24, 32), "Objectifs", HORIZONTAL_ALIGNMENT_CENTER, 232, 12, encre)
+	draw_string(police, Vector2(256, 32), "Objets découverts", HORIZONTAL_ALIGNMENT_CENTER, 232, 12, encre)
+	# Objectifs
+	var faits: Array = Jeu.sauvegarde["objectifs"]
+	var y := 44.0
+	for id in Jeu.objectifs:
+		var o: Dictionary = Jeu.objectifs[id]
+		var fait: bool = id in faits
+		var carte := Rect2(36, y, 15, 22)
+		draw_rect(carte, Color("#d8a830") if fait else Color(0.6, 0.55, 0.5, 0.4))
+		draw_rect(carte.grow(-2), Color("#3a1a4a") if fait else Color(0.75, 0.7, 0.62, 0.5))
+		draw_string(police, Vector2(36, y + 14), o["arcane"] if fait else "?", HORIZONTAL_ALIGNMENT_CENTER, 15, 7, Color("#f3d880") if fait else pale)
+		draw_string(police, Vector2(58, y + 9), o["nom"], HORIZONTAL_ALIGNMENT_LEFT, 190, 9, encre if fait else pale)
+		draw_string(police, Vector2(58, y + 19), o["texte"], HORIZONTAL_ALIGNMENT_LEFT, 190, 7, Color(encre, 0.8) if fait else pale)
+		y += 27.0
+	# Objets : nom et image, jamais l'effet (decouverte totale, comme dans Isaac).
+	var vus: Array = Jeu.sauvegarde["objets_vus"]
+	var i := 0
+	for id in Jeu.objets:
+		var col := i % 2
+		var lig := i / 2
+		var p := Vector2(276 + col * 108, 50 + lig * 40)
+		if id in vus:
+			var c := Color.from_hsv(float(abs(id.hash()) % 360) / 360.0, 0.6, 1.0)
+			draw_circle(p + Vector2(8, 8), 7.0, c.darkened(0.4))
+			draw_circle(p + Vector2(8, 8), 5.0, c)
+			draw_string(police, p + Vector2(20, 11), Jeu.objets[id]["nom"], HORIZONTAL_ALIGNMENT_LEFT, 86, 7, encre)
+		else:
+			draw_circle(p + Vector2(8, 8), 7.0, Color(0.6, 0.55, 0.5, 0.35))
+			draw_string(police, p + Vector2(5, 11), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, pale)
+			draw_string(police, p + Vector2(20, 11), "???", HORIZONTAL_ALIGNMENT_LEFT, 86, 7, pale)
+		i += 1
+	var c2: Dictionary = Jeu.sauvegarde["compteurs"]
+	var bas := "Cartes : %d / %d   ·   Objets : %d / %d   ·   Pièces à l'abri : %d   ·   Parties : %d   ·   Victoires : %d" % [
+		faits.size(), Jeu.objectifs.size(), vus.size(), Jeu.objets.size(), int(Jeu.sauvegarde["pieces_abri"]),
+		int(c2.get("parties", 0)), int(c2.get("victoires", 0))]
+	draw_string(police, Vector2(24, 264), bas, HORIZONTAL_ALIGNMENT_CENTER, 464, 7, encre)
+	draw_string(police, Vector2(24, 284), "Tab ou Select pour refermer le Grimoire", HORIZONTAL_ALIGNMENT_CENTER, 464, 7, Color("#e8dcc0"))

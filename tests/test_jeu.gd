@@ -140,6 +140,7 @@ func _lancer() -> void:
 		e.recevoir_degats(999)
 	await _attendre(3)
 	_verifier(main.trappe_active, "la trappe s'ouvre apres la salle du boss")
+	_verifier("papesse" in jeu_global.sauvegarde["objectifs"], "Grimoire : la carte de La Papesse est retournee")
 	j.position = main.centre_salle()
 	await _attendre(3)
 	_verifier(main.numero_etage == 2, "la trappe mene a l'etage II")
@@ -199,6 +200,24 @@ func _lancer() -> void:
 	j.ramasser("piece_or")
 	j.ramasser("piece_platine")
 	_verifier(j.pieces == 16, "pieces d'argent, d'or et de platine valent 1, 5 et 10")
+	main._poser("piece_platine", j.position)
+	await _attendre(2)
+	_verifier("platine" in jeu_global.sauvegarde["objectifs"], "Grimoire : ramasser une piece de platine retourne sa carte")
+
+	# Grimoire : Tab met le jeu en pause et affiche les cartes
+	Input.action_press("grimoire")
+	await process_frame
+	await process_frame
+	Input.action_release("grimoire")
+	_verifier(main.hud.grimoire_ouvert and paused, "Tab ouvre le Grimoire et met le jeu en pause")
+	Input.action_press("grimoire")
+	await process_frame
+	await process_frame
+	Input.action_release("grimoire")
+	await process_frame
+	_verifier(not main.hud.grimoire_ouvert and not paused, "Tab referme le Grimoire")
+	var relu_g = JSON.parse_string(FileAccess.get_file_as_string(jeu_global.FICHIER_SAUVEGARDE))
+	_verifier(relu_g is Dictionary and "platine" in relu_g["objectifs"], "les objectifs sont enregistres")
 
 	# Effets des objets
 	var portee_avant: float = j.portee

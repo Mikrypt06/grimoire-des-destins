@@ -12,8 +12,11 @@ const FICHIER_SAUVEGARDE := "user://grimoire.json"
 var personnages: Dictionary = {}
 var reglages: Dictionary = {}
 var objets: Dictionary = {}
+var objectifs: Dictionary = {}
+
+signal objectif_accompli(id: String)
 ## Progression permanente (le Grimoire). Dans le navigateur, elle reste dans ce navigateur.
-var sauvegarde: Dictionary = {"pieces_abri": 0, "objets_vus": []}
+var sauvegarde: Dictionary = {"pieces_abri": 0, "objets_vus": [], "objectifs": [], "compteurs": {}}
 
 
 func _ready() -> void:
@@ -21,6 +24,8 @@ func _ready() -> void:
 	reglages = _lire_json("res://data/reglages.json")
 	objets = _lire_json("res://data/objets.json")
 	objets.erase("_note")
+	objectifs = _lire_json("res://data/objectifs.json")
+	objectifs.erase("_note")
 	_charger_sauvegarde()
 	_configurer_controles()
 
@@ -32,6 +37,24 @@ func _charger_sauvegarde() -> void:
 	if d is Dictionary:
 		for k in d:
 			sauvegarde[k] = d[k]
+
+
+## Marque un objectif du Grimoire comme accompli (une seule fois) et l'annonce.
+func accomplir(id: String) -> void:
+	var faits: Array = sauvegarde["objectifs"]
+	if id in faits or not objectifs.has(id):
+		return
+	faits.append(id)
+	enregistrer()
+	objectif_accompli.emit(id)
+
+
+## Compteur permanent (roches cassees, parties, victoires...). Renvoie la nouvelle valeur.
+func compter(nom: String, n := 1) -> int:
+	var c: Dictionary = sauvegarde["compteurs"]
+	c[nom] = int(c.get(nom, 0)) + n
+	enregistrer()
+	return c[nom]
 
 
 func enregistrer() -> void:
@@ -70,6 +93,7 @@ func _configurer_controles() -> void:
 	_action("tir_bas", [], [KEY_DOWN], [JOY_BUTTON_A], JOY_AXIS_RIGHT_Y, 1.0)
 	_action("tir_gauche", [], [KEY_LEFT], [JOY_BUTTON_X], JOY_AXIS_RIGHT_X, -1.0)
 	_action("tir_droite", [], [KEY_RIGHT], [JOY_BUTTON_B], JOY_AXIS_RIGHT_X, 1.0)
+	_action("grimoire", [KEY_TAB], [], [JOY_BUTTON_BACK], -1, 0.0)
 	_action("bombe", [KEY_E], [], [JOY_BUTTON_LEFT_SHOULDER], -1, 0.0)
 	_action("recommencer", [KEY_R], [KEY_ENTER], [JOY_BUTTON_START], -1, 0.0)
 

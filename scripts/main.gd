@@ -29,6 +29,7 @@ var _corps_roches: Array[Node] = []
 var _portes := {}  # nom -> position (bord interieur)
 var _graine_sol := 0
 var _rng := RandomNumberGenerator.new()
+var touche_cet_etage := false
 var objets_sortis: Array[String] = []  # objets deja proposes ce run (jamais deux fois)
 var message_titre := ""
 var message_texte := ""
@@ -54,6 +55,9 @@ func _ready() -> void:
 	add_child(joueur)
 	joueur.mort.connect(_sur_mort)
 	joueur.pose_bombe.connect(_sur_pose_bombe)
+	joueur.touche.connect(func(): touche_cet_etage = true)
+	Jeu.objectif_accompli.connect(_sur_objectif)
+	Jeu.compter("parties")
 
 	var couche := CanvasLayer.new()
 	add_child(couche)
@@ -78,6 +82,7 @@ func _nouvel_etage() -> void:
 	etage = ETAGE.generer(int(r[0]), int(r[1]), _rng)
 	salle_actuelle = etage.depart
 	trappe_active = false
+	touche_cet_etage = false
 	_preparer_etage()
 	joueur.position = centre_salle()
 	_charger_salle()
@@ -347,6 +352,7 @@ func _salle_videe() -> void:
 	trappe_active = s["type"] == "boss"
 	var c := centre_salle()
 	if s["type"] == "boss":
+		Jeu.accomplir("papesse")
 		# Chaque boss laisse un objet.
 		var id := tirer_objet("boss")
 		if id == "":
@@ -436,6 +442,8 @@ func _ramasser() -> void:
 			if joueur.pieces < n.prix:
 				continue
 		if n.genre == "objet":
+			if n.prix > 0:
+				Jeu.accomplir("client")
 			joueur.pieces -= n.prix
 			joueur.ajouter_objet(n.objet_id)
 			var o: Dictionary = Jeu.objets[n.objet_id]
@@ -444,9 +452,13 @@ func _ramasser() -> void:
 			if not n.objet_id in vus:
 				vus.append(n.objet_id)
 				Jeu.enregistrer()
+			if vus.size() >= 5:
+				Jeu.accomplir("collection")
 		else:
 			if not joueur.ramasser(n.genre):
 				continue
+			if n.genre == "piece_platine":
+				Jeu.accomplir("platine")
 			joueur.pieces -= n.prix
 		joueur.pv_changes.emit()
 		n.remove_from_group("ramassables")
@@ -472,6 +484,8 @@ func _coffre(delta: float) -> void:
 		_anim_coffre = 0.35
 		joueur.pieces -= 1
 		Jeu.sauvegarde["pieces_abri"] = int(Jeu.sauvegarde["pieces_abri"]) + 1
+		if int(Jeu.sauvegarde["pieces_abri"]) >= 25:
+			Jeu.accomplir("prevoyance")
 		Jeu.enregistrer()
 		joueur.pv_changes.emit()
 		queue_redraw()
@@ -500,6 +514,8 @@ func _explosion(pos: Vector2) -> void:
 		var centre := ORIGINE + Vector2(c) * T + Vector2(T, T) / 2.0
 		if centre.distance_to(pos) < rayon + T / 2.0:
 			salle()["roches_detruites"].append([c.x, c.y])
+			if Jeu.compter("roches_cassees") >= 10:
+				Jeu.accomplir("demolisseur")
 			_corps_roches[i].queue_free()
 			_corps_roches.remove_at(i)
 			_roches.remove_at(i)
@@ -507,8 +523,12 @@ func _explosion(pos: Vector2) -> void:
 
 
 func _prendre_trappe() -> void:
+	if not touche_cet_etage:
+		Jeu.accomplir("intouchable")
 	if numero_etage >= 2:
 		victoire = true
+		Jeu.accomplir("chapitre1")
+		Jeu.compter("victoires")
 		hud.queue_redraw()
 		return
 	_sauver_sol()
@@ -526,7 +546,13 @@ func _passer_porte(nom: String) -> void:
 
 
 func _sur_mort() -> void:
+	Jeu.compter("morts")
 	hud.queue_redraw()
+
+
+func _sur_objectif(id: String) -> void:
+	var o: Dictionary = Jeu.objectifs[id]
+	montrer_message("Grimoire : carte retournée", "%s - %s" % [o["nom"], o["texte"]])
 
 
 func _draw() -> void:
@@ -659,5 +685,5 @@ func _dessiner_commandes() -> void:
 	var b := c + Vector2(0, 50)
 	_touche(b, "E")
 	draw_string(police, b + Vector2(-40, 20), "Bombe", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, craie)
-	draw_string(police, Vector2(ORIGINE.x, c.y + 98), "Manette : stick gauche pour bouger, stick droit ou A B X Y pour tirer, LB pour une bombe",
+	draw_string(police, Vector2(ORIGINE.x, c.y + 98), "Tab : Grimoire   ·   Manette : stick gauche, stick droit ou A B X Y, LB bombe, Select Grimoire",
 		HORIZONTAL_ALIGNMENT_CENTER, COLONNES * T, 8, craie)
