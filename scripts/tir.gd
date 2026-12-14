@@ -12,6 +12,15 @@ var du_joueur := true
 var elan := Vector2.ZERO  # vitesse heritee du tireur (inertie des tirs)
 var hauteur_depart := 7.0
 var part_chute := 0.3  # derniere part de la portee pendant laquelle le tir retombe
+var perforant := false  # traverse les ennemis
+var poison := false
+var brulure := false
+var comete := false  # laisse une trainee d'etoiles qui blesse
+var duree_vie := 0.0  # > 0 : tir immobile qui disparait apres ce delai (etoiles de la Comete)
+
+var _touches := []  # ennemis deja touches (tir perforant)
+var _vie := 0.0
+var _prochaine_etoile := 0.0
 
 var _velocite := Vector2.ZERO
 var _parcouru := 0.0
@@ -32,7 +41,10 @@ func _ready() -> void:
 	_velocite = direction.normalized() * vitesse + elan
 	# La portee se compte dans le temps de vol : un tir lance en courant va un peu plus loin.
 	_distance_totale = portee * (_velocite.length() / max(vitesse, 1.0))
-	_hauteur = hauteur_depart
+	_hauteur = 0.0 if duree_vie > 0.0 else hauteur_depart
+	if perforant:
+		# Un tir perforant traverse les ennemis : il les detecte comme des zones, pas comme des obstacles.
+		collision_mask = Jeu.COUCHE_MURS | Jeu.COUCHE_ENNEMIS
 
 
 func _physics_process(delta: float) -> void:
@@ -42,6 +54,17 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		queue_redraw()
 		return
+	if duree_vie > 0.0:
+		_vie += delta
+		if _vie >= duree_vie:
+			queue_free()
+		queue_redraw()
+		return
+	if comete:
+		_prochaine_etoile -= delta
+		if _prochaine_etoile <= 0.0:
+			_prochaine_etoile = 0.06
+			_semer_etoile()
 	var pas := _velocite * delta
 	position += pas
 	_parcouru += pas.length()
@@ -60,11 +83,31 @@ func _eclater() -> void:
 	set_deferred("monitoring", false)
 
 
+func _semer_etoile() -> void:
+	var e = get_script().new()
+	e.du_joueur = true
+	e.duree_vie = 0.45
+	e.degats = degats * 0.25
+	e.rayon = 2.0
+	e.couleur = Color("#fff2a8")
+	e.position = position
+	get_parent().add_child(e)
+
+
 func _contact(corps: Node) -> void:
-	if _eclat >= 0.0:
+	if _eclat >= 0.0 or corps in _touches:
 		return
 	if corps.has_method("recevoir_degats"):
+		_touches.append(corps)
 		corps.recevoir_degats(degats)
+		if poison and corps.has_method("empoisonner"):
+			corps.empoisonner()
+		if brulure and corps.has_method("enflammer"):
+			corps.enflammer()
+		if perforant or duree_vie > 0.0:
+			return
+	if duree_vie > 0.0:
+		return
 	_eclater()
 
 
@@ -75,6 +118,10 @@ func _draw() -> void:
 		for i in 6:
 			var a := i * TAU / 6.0
 			draw_circle(Vector2(cos(a), sin(a) * 0.6) * (2.0 + k * 5.0), rayon * 0.5 * (1.0 - k), couleur)
+		return
+	if duree_vie > 0.0:
+		var a := 1.0 - _vie / duree_vie
+		draw_circle(Vector2.ZERO, rayon * a + 0.5, Color(couleur, a))
 		return
 	# Ombre au sol, puis le tir au-dessus a sa hauteur.
 	draw_circle(Vector2(0, 2), rayon * 0.8, Color(0, 0, 0, 0.35))

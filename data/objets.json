@@ -1,0 +1,43 @@
+{
+  "_note": "Objets (document de conception, section 4.2). stats : bonus ajoutes aux statistiques (echelle 0-5). effets : comportements speciaux reconnus par le code. phrase : indice affiche au ramassage.",
+  "comete": {
+    "nom": "Comète", "qualite": 2, "tags": ["Tir", "Zone"], "reserves": ["tresor", "boutique"],
+    "phrase": "Ta colère laisse une traînée d'étoiles.",
+    "effets": ["comete"], "stats": {}
+  },
+  "aiguillon": {
+    "nom": "Aiguillon du Scorpion", "qualite": 2, "tags": ["Poison", "Tir"], "reserves": ["tresor", "boutique"],
+    "phrase": "Chaque piqûre s'ajoute à la précédente.",
+    "effets": ["poison"], "stats": {}
+  },
+  "arc": {
+    "nom": "Arc du Sagittaire", "qualite": 3, "tags": ["Tir", "Perforant"], "reserves": ["tresor"],
+    "phrase": "Vise loin, rien ne t'arrête.",
+    "effets": ["perforant"], "stats": {"portee": 1.0, "cadence": -0.5}
+  },
+  "plume": {
+    "nom": "Plume de faucon", "qualite": 1, "tags": ["Tir"], "reserves": ["tresor", "boutique"],
+    "phrase": "Plus vite, plus loin.",
+    "effets": [], "stats": {"vitesse_tirs": 0.30, "portee": 0.40}
+  },
+  "braise": {
+    "nom": "Cœur de braise", "qualite": 2, "tags": ["Tir", "Brûlure"], "reserves": ["tresor", "boss"],
+    "phrase": "Ton cœur s'embrase, et eux aussi.",
+    "effets": ["brulure"], "stats": {"degats": 0.50}
+  },
+  "racine": {
+    "nom": "Racine d'argile", "qualite": 2, "tags": ["Défense"], "reserves": ["tresor", "boss"],
+    "phrase": "Plus solide, un peu plus lourd.",
+    "effets": ["receptacle"], "stats": {"vitesse": -0.20}
+  },
+  "de_ivoire": {
+    "nom": "Dé d'ivoire", "qualite": 1, "tags": ["Chance"], "reserves": ["boutique", "tresor"],
+    "phrase": "La fortune te regarde un peu plus.",
+    "effets": [], "stats": {"chance": 1.0}
+  },
+  "bourse": {
+    "nom": "Bourse sans fond", "qualite": 2, "tags": ["Économie"], "reserves": ["boutique"],
+    "phrase": "Elle n'est jamais pleine.",
+    "effets": ["bourse"], "stats": {}
+  }
+}

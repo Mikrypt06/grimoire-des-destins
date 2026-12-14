@@ -2,6 +2,7 @@ extends SceneTree
 ## Test automatique : godot --headless --path . -s tests/test_jeu.gd
 
 var main
+var jeu_global
 var echecs := 0
 
 
@@ -21,6 +22,7 @@ func _initialize() -> void:
 
 
 func _lancer() -> void:
+	jeu_global = root.get_node("Jeu")
 	main = load("res://scenes/main.tscn").instantiate()
 	if main.get_script() == null or not main.has_method("centre_salle"):
 		print("ECHEC chargement de main.gd")
@@ -74,9 +76,17 @@ func _lancer() -> void:
 	# Passer une porte -> salle voisine, puis revenir : la salle de depart reste vide.
 	var nom_porte := ""
 	for n in main._portes:
-		if main.porte_existe(n):
+		if main.porte_existe(n) and main.salle_voisine(n)["type"] == "combat":
 			nom_porte = n
 			break
+	if nom_porte == "":
+		# Etage ou toutes les voisines du depart sont speciales : on en regenere un.
+		while nom_porte == "":
+			main._nouvel_etage()
+			for n in main._portes:
+				if main.porte_existe(n) and main.salle_voisine(n)["type"] == "combat":
+					nom_porte = n
+					break
 	var salle_depart: Vector2i = main.salle_actuelle
 	main._passer_porte(nom_porte)
 	await _attendre(3)
@@ -109,6 +119,122 @@ func _lancer() -> void:
 	_verifier(main.numero_etage == 2, "la trappe mene a l'etage II")
 	_verifier(main.get_tree().get_nodes_in_group("ennemis").is_empty(), "l'etage II commence aussi dans une salle vide")
 
+	# --- Objets, boutique, Coffre, bombes ---
+	main.numero_etage = 1
+	main._nouvel_etage()
+	await _attendre(2)
+	var et = main.etage
+	_verifier(et.salles[et.objet]["type"] == "objet" and et.voisins(et.objet).size() == 1, "la salle d'objet est dans un cul-de-sac")
+	_verifier(et.salles[et.boutique]["type"] == "boutique" and et.voisins(et.boutique).size() == 1, "la boutique est dans un cul-de-sac")
+	_verifier(et.salles[et.objet]["verrouillee"], "la salle d'objet est fermee a cle")
+	_verifier(et.salles[et.objet]["sol"].size() == 1, "la salle d'objet contient un objet")
+	var garantie := false
+	for c in et.salles:
+		if et.salles[c].get("butin_garanti", "") == "cle":
+			garantie = true
+	_verifier(garantie, "une salle de combat garantit une cle")
+
+	# Porte doree : sans cle on reste dehors, avec une cle on entre.
+	var voisin_objet: Vector2i = et.voisins(et.objet)[0]
+	main.salle_actuelle = voisin_objet
+	main._charger_salle()
+	for en in main.get_tree().get_nodes_in_group("ennemis"):
+		en.recevoir_degats(999)
+	await _attendre(3)
+	var porte_objet := ""
+	for n in main._portes:
+		if main.porte_existe(n) and voisin_objet + et.DIRECTIONS[n] == et.objet:
+			porte_objet = n
+	j.cles = 0
+	j.position = main._portes[porte_objet] + (main.centre_salle() - main._portes[porte_objet]).normalized() * 8.0
+	await _attendre(3)
+	_verifier(main.salle_actuelle == voisin_objet, "sans cle, la porte doree reste fermee")
+	j.cles = 1
+	await _attendre(3)
+	_verifier(main.salle_actuelle == et.objet and j.cles == 0, "avec une cle, la porte doree s'ouvre et la cle est utilisee")
+
+	# Ramasser l'objet de la salle d'objet
+	var avant_objets: int = j.objets.size()
+	j.position = main.centre_salle()
+	await _attendre(3)
+	_verifier(j.objets.size() == avant_objets + 1, "on ramasse l'objet du piedestal")
+	_verifier(main.message_titre != "", "le nom de l'objet s'affiche au ramassage")
+
+	# Effets des objets
+	var portee_avant: float = j.portee
+	j.ajouter_objet("arc")
+	_verifier(j.portee > portee_avant and j.effets.has("perforant"), "l'Arc du Sagittaire augmente la portee et rend les tirs perforants")
+	var pv_max_avant: int = j.pv_max
+	j.ajouter_objet("racine")
+	_verifier(j.pv_max == pv_max_avant + 2, "la Racine d'argile ajoute un receptacle")
+
+	# Boutique : acheter un article
+	main._sauver_sol()
+	main.salle_actuelle = et.boutique
+	main._charger_salle()
+	await _attendre(2)
+	var article = null
+	for n in main.get_children():
+		if n.is_in_group("ramassables") and n.genre == "cle":
+			article = n
+	j.pieces = 2
+	j.cles = 0
+	j.position = article.position
+	await _attendre(3)
+	_verifier(j.cles == 0 and j.pieces == 2, "sans assez de pieces, on ne peut pas acheter")
+	j.position = main.centre_salle()
+	j.pieces = 10
+	await _attendre(2)
+	j.position = article.position
+	await _attendre(3)
+	_verifier(j.cles == 1 and j.pieces == 10 - int(jeu_global.reglages["boutique"]["prix_cle"]), "acheter une cle retire son prix")
+
+	# Coffre : deposer des pieces, qui sont sauvegardees
+	et.salles[et.boutique]["coffre"] = true
+	var abri_avant: int = int(jeu_global.sauvegarde["pieces_abri"])
+	j.pieces = 3
+	j.position = main.position_coffre()
+	await _attendre(40)
+	_verifier(j.pieces == 0 and int(jeu_global.sauvegarde["pieces_abri"]) == abri_avant + 3, "le Coffre met les pieces a l'abri")
+	j.position = main.centre_salle()
+	await _attendre(2)
+	var relu = JSON.parse_string(FileAccess.get_file_as_string(jeu_global.FICHIER_SAUVEGARDE))
+	_verifier(relu is Dictionary and int(relu["pieces_abri"]) == abri_avant + 3, "les pieces a l'abri sont enregistrees")
+
+	# Bombe : casse une roche, qui reste cassee
+	var salle_roches: Vector2i = voisin_objet
+	for c in et.salles:
+		if et.salles[c]["type"] == "combat":
+			salle_roches = c
+	main.salle_actuelle = salle_roches
+	main._charger_salle()
+	await _attendre(2)
+	var nb_roches: int = main._roches.size()
+	var roche: Vector2i = main._roches[0]
+	var pos_roche: Vector2 = main.ORIGINE + Vector2(roche) * main.T + Vector2(8, 8)
+	main._explosion(pos_roche)
+	_verifier(main._roches.size() < nb_roches, "une bombe casse les roches proches")
+	main._charger_salle()
+	_verifier(not main._roches.has(roche), "une roche cassee le reste")
+	j.bombes = 1
+	Input.action_press("bombe")
+	await _attendre(2)
+	Input.action_release("bombe")
+	_verifier(j.bombes == 0 and main.get_tree().get_nodes_in_group("bombes").size() == 1, "le joueur pose une bombe")
+
+	# Poison : degats sur la duree, cumulables
+	var cible = load("res://scripts/ennemi.gd").new()
+	cible.type = "Braise"
+	cible.position = Vector2(-500, -500)
+	main.add_child(cible)
+	await _attendre(1)
+	var pv_cible: float = cible.pv
+	cible.empoisonner()
+	cible.empoisonner()
+	await _attendre(65)
+	_verifier(pv_cible - cible.pv > 1.5, "le poison cumule fait des degats sur la duree (%.1f)" % (pv_cible - cible.pv))
+	cible.queue_free()
+
 	# Mort
 	j._invincible = 0.0
 	j.pv = 1
@@ -128,6 +254,9 @@ func _lancer() -> void:
 		if e.voisins(e.boss).size() != 1 or e.salles[e.boss]["distance"] < 3:
 			ok = false
 			break
+		if e.objet == e.boutique or e.objet == e.boss or e.boutique == e.boss or e.voisins(e.objet).size() != 1 or e.voisins(e.boutique).size() != 1:
+			ok = false
+			break
 		var max_d := 0
 		for c in e.salles:
 			max_d = max(max_d, e.salles[c]["distance"])
@@ -135,7 +264,7 @@ func _lancer() -> void:
 			# Le boss est le cul-de-sac le plus loin ; aucune salle n'est plus loin qu'un cul-de-sac.
 			ok = false
 			break
-	_verifier(ok, "500 etages generes : 8 a 10 salles, boss au bout du chemin le plus long")
+	_verifier(ok, "500 etages generes : 8 a 10 salles, boss au bout du chemin le plus long, objet et boutique en culs-de-sac")
 
 	print("Termine : %d echec(s)" % echecs)
 	quit(1 if echecs > 0 else 0)

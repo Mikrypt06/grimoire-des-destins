@@ -1,7 +1,8 @@
 extends RefCounted
 ## Generation d'un etage sur une grille, a la maniere d'Isaac.
 ## Une salle de depart au centre, des salles qui s'enchainent, le boss au bout
-## du cul-de-sac le plus eloigne du depart.
+## du cul-de-sac le plus eloigne du depart. La salle d'objet et la boutique sont
+## placees dans deux autres culs-de-sac.
 
 const LARGEUR := 9
 const HAUTEUR := 8
@@ -13,6 +14,8 @@ const DIRECTIONS := {
 var salles := {}  # Vector2i -> Dictionary {type, nettoyee, visitee, graine, distance}
 var depart := Vector2i(4, 3)
 var boss := Vector2i.ZERO
+var objet := Vector2i.ZERO
+var boutique := Vector2i.ZERO
 
 
 static func generer(nb_min: int, nb_max: int, rng: RandomNumberGenerator) -> RefCounted:
@@ -77,19 +80,36 @@ func _essayer(nombre: int, rng: RandomNumberGenerator) -> bool:
 	for c in salles:
 		if c != depart and voisins(c).size() == 1:
 			culs_de_sac.append(c)
-	if culs_de_sac.size() < 2:
+	# Il faut un cul-de-sac pour le boss, un pour la salle d'objet, un pour la boutique.
+	if culs_de_sac.size() < 3:
 		return false
 	culs_de_sac.sort_custom(func(a, b): return dist[a] > dist[b])
 	boss = culs_de_sac[0]
 	if dist[boss] < 3:
 		return false
+	var autres := culs_de_sac.slice(1)
+	autres.shuffle()
+	objet = autres[0]
+	boutique = autres[1]
 
 	for c in salles:
+		var type := "combat"
+		if c == depart:
+			type = "depart"
+		elif c == boss:
+			type = "boss"
+		elif c == objet:
+			type = "objet"
+		elif c == boutique:
+			type = "boutique"
 		salles[c] = {
-			"type": "depart" if c == depart else ("boss" if c == boss else "combat"),
-			"nettoyee": c == depart,
+			"type": type,
+			"nettoyee": type in ["depart", "objet", "boutique"],
 			"visitee": c == depart,
+			"verrouillee": type == "objet",  # porte doree : il faut une cle
 			"graine": rng.randi(),
 			"distance": dist[c],
+			"sol": [],  # objets poses au sol (pieces, cles, articles...)
+			"roches_detruites": [],
 		}
 	return true

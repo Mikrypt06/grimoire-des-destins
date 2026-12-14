@@ -41,6 +41,12 @@ func _draw() -> void:
 	if jeu.trappe_active and j.pv > 0:
 		draw_string(police, Vector2(250, 15), "La trappe est ouverte", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#ffb347"))
 	_minimap()
+	_ressources(j, police)
+	if jeu.message_temps > 0.0 and j.pv > 0:
+		var a := clampf(jeu.message_temps / 0.5, 0.0, 1.0)
+		draw_rect(Rect2(90, 226, 300, 34), Color(0, 0, 0, 0.7 * a))
+		draw_string(police, Vector2(90, 240), jeu.message_titre, HORIZONTAL_ALIGNMENT_CENTER, 300, 10, Color(1, 0.8, 0.4, a))
+		draw_string(police, Vector2(90, 254), jeu.message_texte, HORIZONTAL_ALIGNMENT_CENTER, 300, 8, Color(0.95, 0.9, 0.8, a))
 	if j.pv <= 0:
 		draw_rect(Rect2(0, 0, 480, 270), Color(0, 0, 0, 0.6))
 		draw_string(police, Vector2(0, 120), "Le destin s'est refermé", HORIZONTAL_ALIGNMENT_CENTER, 480, 16, Color("#e0533a"))
@@ -87,5 +93,21 @@ func _minimap() -> void:
 		if c == jeu.salle_actuelle:
 			couleur = Color("#ffffff")
 		draw_rect(r, couleur)
-		if s["type"] == "boss":
-			draw_rect(Rect2(r.get_center() - Vector2(1.5, 1), Vector2(3, 2)), Color("#d02020"))
+		var marque := {"boss": Color("#d02020"), "objet": Color("#e0b030"), "boutique": Color("#40c060")}
+		if marque.has(s["type"]):
+			draw_rect(Rect2(r.get_center() - Vector2(2, 1.5), Vector2(4, 3)), marque[s["type"]])
+
+
+## Pieces, bombes et cles sous les coeurs ; pieces a l'abri dans la boutique.
+func _ressources(j, police: Font) -> void:
+	var y := 26.0
+	draw_rect(Rect2(4, y - 2, 26, 30), Color(0, 0, 0, 0.45))
+	draw_circle(Vector2(9, y + 2), 2.5, Color("#f2c230"))
+	draw_string(police, Vector2(14, y + 5), "%02d" % j.pieces, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
+	draw_circle(Vector2(9, y + 12), 2.5, Color("#8a8a9a"))
+	draw_string(police, Vector2(14, y + 15), "%02d" % j.bombes, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
+	draw_rect(Rect2(7, y + 21, 5, 2), Color("#e0b030"))
+	draw_string(police, Vector2(14, y + 25), "%02d" % j.cles, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
+	if jeu.salle().get("coffre", false):
+		draw_string(police, Vector2(0, 268), "Coffre : %d pièces à l'abri  -  reste dessus pour déposer" % int(Jeu.sauvegarde["pieces_abri"]),
+			HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#e0b030"))

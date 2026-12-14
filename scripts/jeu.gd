@@ -7,14 +7,37 @@ const COUCHE_ENNEMIS := 4
 const COUCHE_TIRS_JOUEUR := 8
 const COUCHE_TIRS_ENNEMIS := 16
 
+const FICHIER_SAUVEGARDE := "user://grimoire.json"
+
 var personnages: Dictionary = {}
 var reglages: Dictionary = {}
+var objets: Dictionary = {}
+## Progression permanente (le Grimoire). Dans le navigateur, elle reste dans ce navigateur.
+var sauvegarde: Dictionary = {"pieces_abri": 0, "objets_vus": []}
 
 
 func _ready() -> void:
 	personnages = _lire_json("res://data/personnages.json")
 	reglages = _lire_json("res://data/reglages.json")
+	objets = _lire_json("res://data/objets.json")
+	objets.erase("_note")
+	_charger_sauvegarde()
 	_configurer_controles()
+
+
+func _charger_sauvegarde() -> void:
+	if not FileAccess.file_exists(FICHIER_SAUVEGARDE):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(FICHIER_SAUVEGARDE))
+	if d is Dictionary:
+		for k in d:
+			sauvegarde[k] = d[k]
+
+
+func enregistrer() -> void:
+	var f := FileAccess.open(FICHIER_SAUVEGARDE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(sauvegarde))
 
 
 func _lire_json(chemin: String) -> Dictionary:
@@ -47,6 +70,7 @@ func _configurer_controles() -> void:
 	_action("tir_bas", [], [KEY_DOWN], [JOY_BUTTON_A], JOY_AXIS_RIGHT_Y, 1.0)
 	_action("tir_gauche", [], [KEY_LEFT], [JOY_BUTTON_X], JOY_AXIS_RIGHT_X, -1.0)
 	_action("tir_droite", [], [KEY_RIGHT], [JOY_BUTTON_B], JOY_AXIS_RIGHT_X, 1.0)
+	_action("bombe", [KEY_E], [], [JOY_BUTTON_LEFT_SHOULDER], -1, 0.0)
 	_action("recommencer", [KEY_R], [KEY_ENTER], [JOY_BUTTON_START], -1, 0.0)
 
 

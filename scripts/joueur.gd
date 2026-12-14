@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal pv_changes
 signal mort
+signal pose_bombe(position: Vector2)
 
 const TIR := preload("res://scripts/tir.gd")
 const RAYON := 6.0
@@ -15,8 +16,17 @@ var portee := 150.0
 var degats := 3.0
 var vitesse_tirs := 250.0
 
+var chance := 1.0
 var pv_max := 6  # en demi-coeurs
 var pv := 6
+
+# Inventaire du run
+var pieces := 0
+var bombes := 1
+var cles := 0
+var objets: Array[String] = []
+var effets := {}  # effets speciaux actifs (comete, poison, perforant...)
+var _stats_base := {}
 var _invincible := 0.0
 var _recharge := 0.0
 var _regard := Vector2.DOWN
@@ -38,14 +48,69 @@ func charger(nom_perso: String) -> void:
 	var s := Jeu.stats_personnage(nom_perso)
 	nom = nom_perso
 	couleur = Color(s["couleur"])
-	vitesse = Jeu.convertir("vitesse", s["vitesse"])
-	cadence = Jeu.convertir("cadence", s["cadence"])
-	portee = Jeu.convertir("portee", s["portee"])
-	degats = Jeu.convertir("degats", s["degats"])
-	vitesse_tirs = Jeu.convertir("vitesse_tirs", s["vitesse_tirs"])
+	_stats_base = s.duplicate()
 	pv_max = int(s["pv"]) * 2
 	pv = pv_max
+	var d: Dictionary = Jeu.reglages.get("depart", {})
+	pieces = int(d.get("pieces", 0))
+	bombes = int(d.get("bombes", 1))
+	cles = int(d.get("cles", 0))
+	objets.clear()
+	effets.clear()
+	recalculer()
+
+
+## Recalcule les statistiques : base du personnage + bonus des objets, puis conversion en valeurs de jeu.
+func recalculer() -> void:
+	var st := {}
+	for k in ["vitesse", "cadence", "portee", "degats", "vitesse_tirs", "chance"]:
+		st[k] = float(_stats_base[k])
+	effets.clear()
+	for id in objets:
+		var o: Dictionary = Jeu.objets[id]
+		for k in o["stats"]:
+			st[k] += float(o["stats"][k])
+		for e in o["effets"]:
+			effets[e] = true
+	for k in st:
+		st[k] = maxf(st[k], 0.1)
+	vitesse = Jeu.convertir("vitesse", st["vitesse"])
+	cadence = Jeu.convertir("cadence", st["cadence"])
+	portee = Jeu.convertir("portee", st["portee"])
+	degats = Jeu.convertir("degats", st["degats"])
+	vitesse_tirs = Jeu.convertir("vitesse_tirs", st["vitesse_tirs"])
+	chance = st["chance"]
 	pv_changes.emit()
+
+
+func plafond_pieces() -> int:
+	var b: Dictionary = Jeu.reglages["butin"]
+	return int(b["plafond_bourse"]) if effets.has("bourse") else int(b["plafond_pieces"])
+
+
+func ajouter_objet(id: String) -> void:
+	objets.append(id)
+	if "receptacle" in Jeu.objets[id]["effets"]:
+		pv_max = mini(pv_max + 2, 24)
+		pv = mini(pv + 2, pv_max)
+	recalculer()
+
+
+## Ramasse une piece, une cle, une bombe ou un demi-coeur. Renvoie false si c'est inutile (PV pleins).
+func ramasser(genre: String) -> bool:
+	match genre:
+		"piece":
+			pieces = mini(pieces + 1, plafond_pieces())
+		"cle":
+			cles = mini(cles + 1, 99)
+		"bombe":
+			bombes = mini(bombes + 1, 99)
+		"coeur":
+			if pv >= pv_max:
+				return false
+			pv = mini(pv + 1, pv_max)
+	pv_changes.emit()
+	return true
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +133,10 @@ func _physics_process(delta: float) -> void:
 		if _recharge <= 0.0:
 			_tirer(tir)
 			_recharge = 1.0 / cadence
+	if Input.is_action_just_pressed("bombe") and bombes > 0:
+		bombes -= 1
+		pose_bombe.emit(position)
+		pv_changes.emit()
 	_verifier_contacts()
 	queue_redraw()
 
@@ -96,6 +165,14 @@ func _tirer(dir: Vector2) -> void:
 	var avant := velocity.project(dir)
 	t.elan = lateral * float(r.get("heritage_lateral", 0.7)) + avant * float(r.get("heritage_avant", 0.35))
 	t.part_chute = float(r.get("part_chute", 0.3))
+	t.perforant = effets.has("perforant")
+	t.poison = effets.has("poison")
+	t.brulure = effets.has("brulure")
+	t.comete = effets.has("comete")
+	if t.poison:
+		t.couleur = Color("#9ad84a")
+	elif t.brulure:
+		t.couleur = Color("#ff6a20")
 	# Les tirs alternent legerement a gauche et a droite, comme deux yeux.
 	_main_gauche = not _main_gauche
 	var decalage := dir.orthogonal() * (2.0 if _main_gauche else -2.0)

@@ -7,8 +7,8 @@
   ],
   "inertie": {
     "_note": "Plus le chiffre est haut, plus c'est reactif (au-dela de 30 : quasiment sans inertie).",
-    "acceleration": 5.5,
-    "freinage": 4.0
+    "acceleration": 8.0,
+    "freinage": 6.5
   },
   "tirs": {
     "_note": "Part du mouvement du personnage transmise aux tirs (0 = aucune, 1 = totale), et part de la portee pendant laquelle le tir retombe au sol.",
@@ -61,5 +61,46 @@
       "vitesse_tir": 120.0,
       "degats_tir": 1
     }
+  },
+  "depart": {
+    "_note": "Ressources au debut du run.",
+    "pieces": 0,
+    "bombes": 1,
+    "cles": 0
+  },
+  "butin": {
+    "_note": "Chance qu'une salle videe laisse un butin (+ chance du personnage x bonus_chance), puis poids de chaque type.",
+    "chance": 0.55,
+    "bonus_chance": 0.05,
+    "poids": {
+      "piece": 45,
+      "coeur": 20,
+      "cle": 15,
+      "bombe": 20
+    },
+    "plafond_pieces": 99,
+    "plafond_bourse": 999
+  },
+  "boutique": {
+    "_note": "Prix en pieces. Le Coffre de depot apparait dans la boutique avec cette probabilite.",
+    "prix_objet": 15,
+    "prix_cle": 5,
+    "prix_bombe": 5,
+    "prix_coeur": 3,
+    "chance_coffre": 0.8
+  },
+  "bombes": {
+    "_note": "Rayon en pixels, meche en secondes ; degats au joueur en demi-coeurs.",
+    "meche": 1.5,
+    "rayon": 36,
+    "degats_ennemis": 12,
+    "degats_joueur": 2
+  },
+  "etats": {
+    "_note": "Poison : chaque piqure ajoute une dose (cumulable). Brulure : une seule a la fois.",
+    "poison_duree": 3.0,
+    "poison_degats_par_seconde": 1.0,
+    "brulure_duree": 2.5,
+    "brulure_degats_par_seconde": 1.5
   }
 }

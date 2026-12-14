@@ -2,14 +2,17 @@
 
 Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot 4.8** et jouable dans le navigateur.
 
-## État actuel : étapes 0 à 3 du plan de prototype
+## État actuel : étapes 0 à 4 du plan de prototype (+ sauvegarde du Coffre)
 
-- Aren se déplace et tire dans 4 directions. PV en demi-cœurs, invincibilité courte après un coup.
-- Un étage généré au hasard : 8 à 10 salles sur une grille, salle de départ toujours vide, salle du boss au bout du chemin le plus long.
-- Une salle vidée le reste : ses portes restent ouvertes et les ennemis ne reviennent pas.
-- Minimap : salles visitées, salles voisines en gris, salle du boss marquée en rouge.
-- Salle du boss (en attendant La Papesse : une salle de gardiens), puis une trappe vers l'étage II. Après l'étage II : fin du prototype.
-- Ennemis : Braise (poursuite) et Étincelle (tir droit).
+- Aren se déplace (avec inertie) et tire dans 4 directions. Les tirs héritent de son mouvement et retombent au sol.
+- Un étage généré au hasard : 8 à 10 salles, salle de départ toujours vide (commandes dessinées au sol au premier étage), boss au bout du chemin le plus long.
+- Salle d'objet derrière une porte dorée (il faut une clé) et boutique du Bateleur, chacune dans un cul-de-sac. Une salle de combat garantit une clé.
+- Butin des salles vidées : pièces (plafond 99), bombes, clés, demi-cœurs.
+- Bombes posables : elles blessent et cassent les roches, qui restent cassées.
+- Boutique : 2 objets, une clé, un demi-cœur. Le Coffre (8 fois sur 10) met les pièces à l'abri ; ce total est sauvegardé.
+- 8 objets avec leurs tags : Comète, Aiguillon du Scorpion, Arc du Sagittaire, Plume de faucon, Cœur de braise, Racine d'argile, Dé d'ivoire, Bourse sans fond. Le tirage favorise un peu les tags déjà possédés.
+- Salle du boss (en attendant La Papesse : une salle de gardiens) qui laisse un objet, puis une trappe vers l'étage II.
+- Minimap : boss en rouge, salle d'objet en or, boutique en vert.
 
 ## Contrôles
 
@@ -17,12 +20,14 @@ Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot
 | --- | --- | --- |
 | Se déplacer | Z Q S D (AZERTY) ou W A S D (QWERTY) | Stick gauche ou croix |
 | Tirer | Flèches | Stick droit, ou A (bas), B (droite), X (gauche), Y (haut) |
+| Poser une bombe | E | LB |
 | Recommencer après la mort | R ou Entrée | Start |
 
 ## Régler le jeu sans toucher au code
 
 - `data/personnages.json` : les statistiques des 24 personnages (document de conception, section 2.5).
-- `data/reglages.json` : la conversion des statistiques en valeurs de jeu (valeur = base + stat × facteur), le personnage de départ, le nombre de salles par étage, l'invincibilité et les ennemis.
+- `data/objets.json` : les objets (bonus de statistiques, effets, tags, réserves, phrase affichée au ramassage).
+- `data/reglages.json` : la conversion des statistiques en valeurs de jeu (valeur = base + stat × facteur), le personnage de départ, le nombre de salles par étage, l'inertie, les tirs, le butin, les prix de la boutique, les bombes, le poison et les ennemis.
 
 ## Lancer
 
