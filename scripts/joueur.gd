@@ -90,6 +90,12 @@ func _tirer(dir: Vector2) -> void:
 	t.degats = degats
 	t.couleur = Color("#ffb347")
 	t.du_joueur = true
+	# Inertie des tirs : le tir garde une partie du mouvement du personnage, comme dans Isaac.
+	var r: Dictionary = Jeu.reglages.get("tirs", {})
+	var lateral := velocity.project(dir.orthogonal())
+	var avant := velocity.project(dir)
+	t.elan = lateral * float(r.get("heritage_lateral", 0.7)) + avant * float(r.get("heritage_avant", 0.35))
+	t.part_chute = float(r.get("part_chute", 0.3))
 	# Les tirs alternent legerement a gauche et a droite, comme deux yeux.
 	_main_gauche = not _main_gauche
 	var decalage := dir.orthogonal() * (2.0 if _main_gauche else -2.0)

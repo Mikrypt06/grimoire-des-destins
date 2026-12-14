@@ -7,8 +7,14 @@
   ],
   "inertie": {
     "_note": "Plus le chiffre est haut, plus c'est reactif (au-dela de 30 : quasiment sans inertie).",
-    "acceleration": 9.0,
-    "freinage": 7.0
+    "acceleration": 5.5,
+    "freinage": 4.0
+  },
+  "tirs": {
+    "_note": "Part du mouvement du personnage transmise aux tirs (0 = aucune, 1 = totale), et part de la portee pendant laquelle le tir retombe au sol.",
+    "heritage_lateral": 0.7,
+    "heritage_avant": 0.35,
+    "part_chute": 0.3
   },
   "conversion": {
     "vitesse": {

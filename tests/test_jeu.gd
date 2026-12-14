@@ -53,6 +53,14 @@ func _lancer() -> void:
 	Input.action_release("tir_haut")
 	_verifier(tirs >= 1, "le joueur tire")
 
+	# Inertie des tirs : en courant vers la droite, un tir vers le haut part en diagonale.
+	j.velocity = Vector2(150, 0)
+	j._tirer(Vector2.UP)
+	var dernier = main.get_child(main.get_child_count() - 1)
+	await _attendre(1)
+	_verifier(dernier._velocite.x > 50 and dernier._velocite.y < 0, "le tir herite du mouvement du joueur")
+	j.velocity = Vector2.ZERO
+
 	# Degats et invincibilite
 	j._invincible = 0.0
 	j.recevoir_degats(1)
