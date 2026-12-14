@@ -1,10 +1,11 @@
 extends Node2D
-## Une salle du chapitre 1 (Feu, variante Belier).
-## Les portes se ferment tant qu'il reste des ennemis ; une porte ouverte mene a la salle suivante.
+## Un etage du chapitre 1 (Feu, variante Belier), salle par salle.
+## Les portes se ferment tant qu'il reste des ennemis ; une salle videe le reste.
 
 const JOUEUR := preload("res://scripts/joueur.gd")
 const ENNEMI := preload("res://scripts/ennemi.gd")
 const HUD := preload("res://scripts/hud.gd")
+const ETAGE := preload("res://scripts/etage.gd")
 
 const T := 16  # taille d'une case
 const COLONNES := 26
@@ -13,17 +14,22 @@ const ORIGINE := Vector2(32, 40)  # coin haut-gauche de l'interieur de la salle
 
 var joueur: CharacterBody2D
 var hud: Node2D
-var numero_salle := 1
+var etage: RefCounted
+var numero_etage := 1
+var salle_actuelle := Vector2i.ZERO
 var portes_ouvertes := false
+var trappe_active := false
+var victoire := false
 var ennemis_vaincus := 0
 var _roches: Array[Vector2i] = []
 var _corps_roches: Array[Node] = []
 var _portes := {}  # nom -> position (bord interieur)
 var _graine_sol := 0
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	randomize()
+	_rng.randomize()
 	var interieur := Rect2(ORIGINE, Vector2(COLONNES * T, LIGNES * T))
 	_portes = {
 		"haut": Vector2(interieur.get_center().x, interieur.position.y),
@@ -34,7 +40,7 @@ func _ready() -> void:
 	_creer_murs(interieur)
 
 	joueur = JOUEUR.new()
-	joueur.position = interieur.get_center()
+	joueur.position = centre_salle()
 	add_child(joueur)
 	joueur.mort.connect(_sur_mort)
 
@@ -45,7 +51,24 @@ func _ready() -> void:
 	couche.add_child(hud)
 	joueur.pv_changes.connect(hud.queue_redraw)
 
-	_nouvelle_salle()
+	_nouvel_etage()
+
+
+func centre_salle() -> Vector2:
+	return ORIGINE + Vector2(COLONNES, LIGNES) * T / 2.0
+
+
+func nom_etage() -> String:
+	return "Chapitre 1 - Étage " + ("I" if numero_etage == 1 else "II")
+
+
+func _nouvel_etage() -> void:
+	var r: Array = Jeu.reglages.get("salles_par_etage", [8, 10])
+	etage = ETAGE.generer(int(r[0]), int(r[1]), _rng)
+	salle_actuelle = etage.depart
+	trappe_active = false
+	joueur.position = centre_salle()
+	_charger_salle()
 
 
 func _creer_murs(r: Rect2) -> void:
@@ -70,19 +93,36 @@ func _ajouter_bloc(r: Rect2) -> StaticBody2D:
 	return corps
 
 
-func _nouvelle_salle() -> void:
-	_graine_sol = randi()
+func salle() -> Dictionary:
+	return etage.salles[salle_actuelle]
+
+
+func porte_existe(nom: String) -> bool:
+	return etage.salles.has(salle_actuelle + etage.DIRECTIONS[nom])
+
+
+func _charger_salle() -> void:
+	var s := salle()
+	s["visitee"] = true
+	_graine_sol = s["graine"]
 	for c in _corps_roches:
 		c.queue_free()
 	_corps_roches.clear()
 	_roches.clear()
 	for n in get_children():
-		if n is Area2D:  # tirs restants
+		if n is Area2D or n.is_in_group("ennemis"):  # tirs restants, ennemis
+			n.remove_from_group("ennemis")
 			n.queue_free()
 
-	_placer_roches()
-	_placer_ennemis()
-	portes_ouvertes = get_tree().get_nodes_in_group("ennemis").is_empty()
+	# Les roches dependent de la graine de la salle : elles restent les memes a chaque visite.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s["graine"]
+	if s["type"] == "combat":
+		_placer_roches(rng)
+	if not s["nettoyee"]:
+		_placer_ennemis(s)
+	portes_ouvertes = s["nettoyee"]
+	trappe_active = s["type"] == "boss" and s["nettoyee"]
 	queue_redraw()
 	hud.queue_redraw()
 
@@ -97,32 +137,37 @@ func _case_libre(c: Vector2i) -> bool:
 	return not _roches.has(c)
 
 
-func _placer_roches() -> void:
-	var nombre := randi_range(4, 9)
+func _placer_roches(rng: RandomNumberGenerator) -> void:
+	var nombre := rng.randi_range(4, 9)
 	var essais := 0
 	while _roches.size() < nombre and essais < 200:
 		essais += 1
-		var c := Vector2i(randi_range(2, COLONNES - 3), randi_range(2, LIGNES - 3))
-		var pos := ORIGINE + Vector2(c) * T + Vector2(T, T) / 2.0
-		if not _case_libre(c) or pos.distance_to(joueur.position) < 40.0:
+		var c := Vector2i(rng.randi_range(2, COLONNES - 3), rng.randi_range(2, LIGNES - 3))
+		if not _case_libre(c):
 			continue
 		_roches.append(c)
 		_corps_roches.append(_ajouter_bloc(Rect2(ORIGINE + Vector2(c) * T, Vector2(T, T))))
 
 
-func _placer_ennemis() -> void:
-	var nombre := mini(2 + numero_salle, 9)
+func _placer_ennemis(s: Dictionary) -> void:
+	var nombre: int
+	if s["type"] == "boss":
+		# En attendant La Papesse : une salle de gardiens plus dure.
+		nombre = 7 + numero_etage
+	else:
+		nombre = mini(2 + int(s["distance"]) + numero_etage - 1, 7)
+	var etincelles: bool = s["type"] == "boss" or numero_etage >= 2 or int(s["distance"]) >= 2
 	var places := 0
 	var essais := 0
 	while places < nombre and essais < 300:
 		essais += 1
-		var c := Vector2i(randi_range(1, COLONNES - 2), randi_range(1, LIGNES - 2))
+		var c := Vector2i(_rng.randi_range(1, COLONNES - 2), _rng.randi_range(1, LIGNES - 2))
 		var pos := ORIGINE + Vector2(c) * T + Vector2(T, T) / 2.0
 		if _roches.has(c) or pos.distance_to(joueur.position) < 90.0:
 			continue
 		var e := ENNEMI.new()
-		# Les Etincelles arrivent a partir de la deuxieme salle, une sur trois.
-		e.type = "Etincelle" if numero_salle >= 2 and places % 3 == 2 else "Braise"
+		# Une Etincelle sur trois, a partir des salles eloignees du depart.
+		e.type = "Etincelle" if etincelles and places % 3 == 2 else "Braise"
 		e.position = pos
 		e.cible = joueur
 		e.vaincu.connect(_sur_ennemi_vaincu)
@@ -134,32 +179,45 @@ func _sur_ennemi_vaincu() -> void:
 	ennemis_vaincus += 1
 	# Le signal part juste avant la suppression : on compte ceux qui restent.
 	await get_tree().process_frame
-	if get_tree().get_nodes_in_group("ennemis").is_empty():
+	if get_tree().get_nodes_in_group("ennemis").is_empty() and not portes_ouvertes:
+		salle()["nettoyee"] = true
 		portes_ouvertes = true
+		trappe_active = salle()["type"] == "boss"
 		queue_redraw()
 	hud.queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
-	if joueur.pv <= 0:
+	if joueur.pv <= 0 or victoire:
 		if Input.is_action_just_pressed("recommencer"):
 			get_tree().reload_current_scene()
 		return
 	if not portes_ouvertes:
 		return
+	if trappe_active and joueur.position.distance_to(centre_salle()) < 10.0:
+		_prendre_trappe()
+		return
 	for nom in _portes:
-		if joueur.position.distance_to(_portes[nom]) < 14.0:
+		if porte_existe(nom) and joueur.position.distance_to(_portes[nom]) < 14.0:
 			_passer_porte(nom)
 			return
 
 
+func _prendre_trappe() -> void:
+	if numero_etage >= 2:
+		victoire = true
+		hud.queue_redraw()
+		return
+	numero_etage += 1
+	_nouvel_etage()
+
+
 func _passer_porte(nom: String) -> void:
-	numero_salle += 1
+	salle_actuelle += etage.DIRECTIONS[nom]
 	var opposee: String = {"haut": "bas", "bas": "haut", "gauche": "droite", "droite": "gauche"}[nom]
 	var entree: Vector2 = _portes[opposee]
-	var vers_centre := (ORIGINE + Vector2(COLONNES, LIGNES) * T / 2.0 - entree).normalized()
-	joueur.position = entree + vers_centre * 22.0
-	_nouvelle_salle()
+	joueur.position = entree + (centre_salle() - entree).normalized() * 22.0
+	_charger_salle()
 
 
 func _sur_mort() -> void:
@@ -185,6 +243,9 @@ func _draw() -> void:
 		draw_rect(Rect2(p, Vector2(2, 2)), Color("#7a2a1a"))
 	# Portes
 	for nom in _portes:
+		if not porte_existe(nom):
+			continue
+		var vers_boss: bool = salle_actuelle + etage.DIRECTIONS[nom] == etage.boss
 		var p: Vector2 = _portes[nom]
 		var horizontale: bool = nom == "haut" or nom == "bas"
 		var taille := Vector2(28, T) if horizontale else Vector2(T, 28)
@@ -195,9 +256,11 @@ func _draw() -> void:
 			"gauche": decal = Vector2(-T / 2.0, 0)
 			"droite": decal = Vector2(T / 2.0, 0)
 		var r := Rect2(p + decal - taille / 2.0, taille)
+		if vers_boss:
+			draw_rect(r.grow(2), Color("#8a1010"))
 		if portes_ouvertes:
 			draw_rect(r, Color("#050203"))
-			draw_rect(r, Color("#ffb347"), false, 1.0)
+			draw_rect(r, Color("#ff3a2a") if vers_boss else Color("#ffb347"), false, 1.0)
 		else:
 			draw_rect(r, Color("#5a2a1e"))
 			draw_rect(r, Color("#8a4a2e"), false, 1.0)
@@ -207,3 +270,10 @@ func _draw() -> void:
 		draw_rect(Rect2(p + Vector2(1, 2), Vector2(T - 2, T - 2)), Color("#140a0a"))
 		draw_rect(Rect2(p + Vector2(1, 0), Vector2(T - 2, T - 3)), Color("#5c4a46"))
 		draw_rect(Rect2(p + Vector2(3, 2), Vector2(5, 3)), Color("#7a6862"))
+	# Trappe vers l'etage suivant
+	if trappe_active:
+		var c := centre_salle()
+		draw_rect(Rect2(c - Vector2(11, 9), Vector2(22, 18)), Color("#5a3a1e"))
+		draw_rect(Rect2(c - Vector2(9, 7), Vector2(18, 14)), Color("#050203"))
+		for i in 3:
+			draw_line(c + Vector2(-7, -4 + i * 4), c + Vector2(7, -4 + i * 4), Color("#2a1a10"), 1.0)

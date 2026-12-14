@@ -1,17 +1,54 @@
 {
   "_note": "Conversion des statistiques (echelle 0-5, reference 3,00) en valeurs de jeu. Valeur = base + stat x facteur. Propositions a regler en test.",
   "personnage_depart": "Aren",
+  "salles_par_etage": [
+    8,
+    10
+  ],
   "conversion": {
-    "vitesse":      {"base": 40.0,  "facteur": 30.0, "unite": "pixels par seconde"},
-    "cadence":      {"base": 0.6,   "facteur": 0.7,  "unite": "tirs par seconde"},
-    "portee":       {"base": 70.0,  "facteur": 35.0, "unite": "pixels avant disparition du tir"},
-    "degats":       {"base": 0.0,   "facteur": 1.0,  "unite": "points de vie retires par tir"},
-    "vitesse_tirs": {"base": 110.0, "facteur": 40.0, "unite": "pixels par seconde"}
+    "vitesse": {
+      "base": 40.0,
+      "facteur": 30.0,
+      "unite": "pixels par seconde"
+    },
+    "cadence": {
+      "base": 0.6,
+      "facteur": 0.7,
+      "unite": "tirs par seconde"
+    },
+    "portee": {
+      "base": 70.0,
+      "facteur": 35.0,
+      "unite": "pixels avant disparition du tir"
+    },
+    "degats": {
+      "base": 0.0,
+      "facteur": 1.0,
+      "unite": "points de vie retires par tir"
+    },
+    "vitesse_tirs": {
+      "base": 110.0,
+      "facteur": 40.0,
+      "unite": "pixels par seconde"
+    }
   },
   "invincibilite_apres_coup": 1.0,
   "taille_case": 16,
   "ennemis": {
-    "Braise":    {"pv": 8.0,  "vitesse": 45.0, "degats_contact": 1, "couleur": "#ff7a2a"},
-    "Etincelle": {"pv": 6.0,  "vitesse": 0.0,  "degats_contact": 1, "couleur": "#ffd84a", "cadence_tir": 0.6, "vitesse_tir": 120.0, "degats_tir": 1}
+    "Braise": {
+      "pv": 8.0,
+      "vitesse": 45.0,
+      "degats_contact": 1,
+      "couleur": "#ff7a2a"
+    },
+    "Etincelle": {
+      "pv": 6.0,
+      "vitesse": 0.0,
+      "degats_contact": 1,
+      "couleur": "#ffd84a",
+      "cadence_tir": 0.6,
+      "vitesse_tir": 120.0,
+      "degats_tir": 1
+    }
   }
 }

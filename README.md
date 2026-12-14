@@ -2,14 +2,14 @@
 
 Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot 4.8** et jouable dans le navigateur.
 
-## État actuel : étapes 0 et 1 du plan de prototype
+## État actuel : étapes 0 à 3 du plan de prototype
 
-- Aren se déplace et tire dans 4 directions.
-- PV en demi-cœurs, avec une invincibilité courte après chaque coup.
-- Des salles du chapitre 1 (Feu, Bélier) avec des roches placées au hasard.
-- Deux ennemis : la Braise (poursuite) et l'Étincelle (tir droit, à partir de la salle 2).
-- Les portes restent fermées tant qu'il reste des ennemis. Une porte ouverte mène à une nouvelle salle, plus difficile.
-- Écran de mort, puis on recommence.
+- Aren se déplace et tire dans 4 directions. PV en demi-cœurs, invincibilité courte après un coup.
+- Un étage généré au hasard : 8 à 10 salles sur une grille, salle de départ toujours vide, salle du boss au bout du chemin le plus long.
+- Une salle vidée le reste : ses portes restent ouvertes et les ennemis ne reviennent pas.
+- Minimap : salles visitées, salles voisines en gris, salle du boss marquée en rouge.
+- Salle du boss (en attendant La Papesse : une salle de gardiens), puis une trappe vers l'étage II. Après l'étage II : fin du prototype.
+- Ennemis : Braise (poursuite) et Étincelle (tir droit).
 
 ## Contrôles
 
@@ -22,7 +22,7 @@ Roguelite en vue de dessus (inspiré de The Binding of Isaac), fait avec **Godot
 ## Régler le jeu sans toucher au code
 
 - `data/personnages.json` : les statistiques des 24 personnages (document de conception, section 2.5).
-- `data/reglages.json` : la conversion des statistiques en valeurs de jeu (valeur = base + stat × facteur), le personnage de départ, l'invincibilité et les ennemis.
+- `data/reglages.json` : la conversion des statistiques en valeurs de jeu (valeur = base + stat × facteur), le personnage de départ, le nombre de salles par étage, l'invincibilité et les ennemis.
 
 ## Lancer
 

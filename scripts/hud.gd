@@ -1,5 +1,5 @@
 extends Node2D
-## Interface : coeurs, numero de salle, message de mort.
+## Interface : coeurs, etage, minimap, messages de mort et de fin.
 
 var jeu: Node2D
 
@@ -36,12 +36,56 @@ func _draw() -> void:
 		var reste: int = j.pv - i * 2
 		_coeur(Vector2(8 + i * 12, 6), clampi(reste, 0, 2))
 	var nb := get_tree().get_nodes_in_group("ennemis").size()
-	var texte := "%s   Salle %d   Ennemis vaincus : %d" % [j.nom, jeu.numero_salle, jeu.ennemis_vaincus]
+	var texte := "%s   %s" % [j.nom, jeu.nom_etage()]
 	draw_string(police, Vector2(100, 15), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#f3e6c8"))
-	if jeu.portes_ouvertes and nb == 0 and j.pv > 0:
-		draw_string(police, Vector2(330, 15), "Portes ouvertes", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#ffb347"))
+	if jeu.trappe_active and j.pv > 0:
+		draw_string(police, Vector2(250, 15), "La trappe est ouverte", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#ffb347"))
+	_minimap()
 	if j.pv <= 0:
 		draw_rect(Rect2(0, 0, 480, 270), Color(0, 0, 0, 0.6))
 		draw_string(police, Vector2(0, 120), "Le destin s'est refermé", HORIZONTAL_ALIGNMENT_CENTER, 480, 16, Color("#e0533a"))
-		draw_string(police, Vector2(0, 145), "Salle %d atteinte  -  %d ennemis vaincus" % [jeu.numero_salle, jeu.ennemis_vaincus], HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
+		draw_string(police, Vector2(0, 145), "%s  -  %d ennemis vaincus" % [jeu.nom_etage(), jeu.ennemis_vaincus], HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
 		draw_string(police, Vector2(0, 165), "R, Entrée ou Start pour recommencer", HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
+	if jeu.victoire:
+		draw_rect(Rect2(0, 0, 480, 270), Color(0, 0, 0, 0.6))
+		draw_string(police, Vector2(0, 120), "Chapitre 1 terminé", HORIZONTAL_ALIGNMENT_CENTER, 480, 16, Color("#ffb347"))
+		draw_string(police, Vector2(0, 145), "Fin du prototype  -  %d ennemis vaincus" % jeu.ennemis_vaincus, HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
+		draw_string(police, Vector2(0, 165), "R, Entrée ou Start pour recommencer", HORIZONTAL_ALIGNMENT_CENTER, 480, 8, Color("#f3e6c8"))
+
+
+## Minimap : salles visitees, et salles voisines d'une salle visitee (en gris).
+func _minimap() -> void:
+	var e = jeu.etage
+	if e == null:
+		return
+	const CW := 12
+	const CH := 7
+	var origine := Vector2(480 - e.LARGEUR * CW - 6, 3)
+	var connues := {}
+	for c in e.salles:
+		if e.salles[c]["visitee"]:
+			connues[c] = true
+			for n in e.voisins(c):
+				connues[n] = true
+	if connues.is_empty():
+		return
+	var mini := Vector2i(99, 99)
+	var maxi := Vector2i(-1, -1)
+	for c in connues:
+		mini = Vector2i(mini.x if mini.x < c.x else c.x, mini.y if mini.y < c.y else c.y)
+		maxi = Vector2i(maxi.x if maxi.x > c.x else c.x, maxi.y if maxi.y > c.y else c.y)
+	# Fond derriere la carte
+	var fond := Rect2(origine + Vector2(mini.x * CW, mini.y * CH) - Vector2(2, 2),
+		Vector2((maxi.x - mini.x + 1) * CW, (maxi.y - mini.y + 1) * CH) + Vector2(3, 3))
+	draw_rect(fond, Color(0, 0, 0, 0.45))
+	for c in connues:
+		var s: Dictionary = e.salles[c]
+		var r := Rect2(origine + Vector2(c.x * CW, c.y * CH), Vector2(CW - 1, CH - 1))
+		var couleur := Color("#4a3a3a")
+		if s["visitee"]:
+			couleur = Color("#b8a898")
+		if c == jeu.salle_actuelle:
+			couleur = Color("#ffffff")
+		draw_rect(r, couleur)
+		if s["type"] == "boss":
+			draw_rect(Rect2(r.get_center() - Vector2(1.5, 1), Vector2(3, 2)), Color("#d02020"))
