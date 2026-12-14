@@ -8,12 +8,12 @@ Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du person
 
 - Aren se déplace (avec inertie) et tire dans 4 directions. Les tirs héritent de son mouvement et retombent au sol.
 - Un étage généré au hasard : 8 à 10 salles, salle de départ toujours vide (commandes dessinées au sol au premier étage), boss au bout du chemin le plus long.
-- Salle d'objet derrière une porte dorée (il faut une clé) et boutique du Bateleur, chacune dans un cul-de-sac. Une salle de combat garantit une clé.
+- Salle d'objet : ouverte au premier étage, derrière une porte dorée à clé ensuite et boutique du Bateleur, chacune dans un cul-de-sac. Une salle de combat garantit une clé.
 - Butin des salles vidées : pièces d'argent (1), d'or (5) et de platine (10), plafond 99 ; bombes, clés, demi-cœurs.
 - Bombes posables : elles blessent et cassent les roches, qui restent cassées.
 - Boutique : 2 objets, une clé, un demi-cœur. Le Coffre (8 fois sur 10, dans un coin) : chaque poussée contre lui met une pièce à l'abri ; ce total est sauvegardé.
 - 8 objets avec leurs tags : Comète, Aiguillon du Scorpion, Arc du Sagittaire, Plume de faucon, Cœur de braise, Racine d'argile, Dé d'ivoire, Bourse sans fond. Le tirage favorise un peu les tags déjà possédés.
-- Boss : II - La Papesse (150 PV, 4 patterns : pages en éventail, spirale de pages, sceaux au sol, disparition puis cercle de pages ; plus rapide sous la moitié de ses PV, plus solide à l'étage II). Les portes restent scellées pendant le combat ; elle laisse un objet, puis une trappe mène à l'étage suivant.
+- Boss : II - La Papesse (100 PV, 4 patterns : pages en éventail, spirale de pages, sceaux au sol, disparition puis cercle de pages ; même rythme du début à la fin, plus solide à l'étage II). Les portes restent scellées pendant le combat ; elle laisse un objet, puis une trappe mène à l'étage suivant.
 - Minimap : boss en rouge, salle d'objet en or, boutique en vert.
 
 ## Contrôles

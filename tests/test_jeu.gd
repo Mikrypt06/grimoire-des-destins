@@ -134,7 +134,7 @@ func _lancer() -> void:
 	papesse._etat = "pause"
 	papesse._alpha = 1.0
 	papesse.recevoir_degats(papesse.pv_max * 0.6)
-	_verifier(papesse.enragee(), "sous la moitie de ses PV, La Papesse accelere")
+	_verifier(papesse._rythme() == 1.0, "La Papesse garde le meme rythme sous la moitie de ses PV")
 	j._invincible = 0.0
 	for e in main.get_tree().get_nodes_in_group("ennemis"):
 		e.recevoir_degats(999)
@@ -152,8 +152,15 @@ func _lancer() -> void:
 	var et = main.etage
 	_verifier(et.salles[et.objet]["type"] == "objet" and et.voisins(et.objet).size() == 1, "la salle d'objet est dans un cul-de-sac")
 	_verifier(et.salles[et.boutique]["type"] == "boutique" and et.voisins(et.boutique).size() == 1, "la boutique est dans un cul-de-sac")
-	_verifier(et.salles[et.objet]["verrouillee"], "la salle d'objet est fermee a cle")
-	_verifier(et.salles[et.objet]["sol"].size() == 1, "la salle d'objet contient un objet")
+	_verifier(not et.salles[et.objet]["verrouillee"], "au premier etage, la salle d'objet est ouverte")
+	main.numero_etage = 2
+	main.objets_sortis.clear()  # le test a deja genere plusieurs etages : on remet la reserve a neuf
+	j.objets.clear()
+	main._nouvel_etage()
+	await _attendre(2)
+	et = main.etage
+	_verifier(et.salles[et.objet]["verrouillee"], "a l'etage II, la salle d'objet est fermee a cle")
+	_verifier(et.salles[et.objet]["sol"].size() == 1 and et.salles[et.objet]["sol"][0]["objet"] != "", "la salle d'objet contient un objet")
 	var garantie := false
 	for c in et.salles:
 		if et.salles[c].get("butin_garanti", "") == "cle":

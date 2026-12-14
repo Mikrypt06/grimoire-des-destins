@@ -62,7 +62,7 @@
       "degats_tir": 1
     },
     "Papesse": {
-      "pv": 150.0,
+      "pv": 100.0,
       "vitesse": 30.0,
       "degats_contact": 1,
       "couleur": "#3a2a6a",

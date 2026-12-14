@@ -120,8 +120,13 @@ func salle_voisine(nom: String) -> Dictionary:
 ## Remplit la salle d'objet, la boutique et une salle a cle garantie, au debut de l'etage.
 func _preparer_etage() -> void:
 	var o: Dictionary = etage.salles[etage.objet]
-	o["sol"].append({"genre": "objet", "objet": tirer_objet("tresor"), "prix": 0,
-		"x": centre_salle().x, "y": centre_salle().y})
+	# Comme dans Isaac : au premier etage, la salle d'objet est toujours ouverte.
+	if numero_etage == 1:
+		o["verrouillee"] = false
+	var id_tresor := tirer_objet("tresor")
+	if id_tresor != "":
+		o["sol"].append({"genre": "objet", "objet": id_tresor, "prix": 0,
+			"x": centre_salle().x, "y": centre_salle().y})
 	var b: Dictionary = etage.salles[etage.boutique]
 	var reg: Dictionary = Jeu.reglages["boutique"]
 	var c := centre_salle()
@@ -164,6 +169,13 @@ func tirer_objet(reserve: String) -> String:
 		candidats.append(id)
 		poids.append(w)
 		total += w
+	if candidats.is_empty():
+		# Reserve epuisee : on prend n'importe quel objet pas encore possede ni propose.
+		for id in Jeu.objets:
+			if not id in joueur.objets and not id in objets_sortis:
+				candidats.append(id)
+				poids.append(1.0)
+				total += 1.0
 	if candidats.is_empty():
 		return ""
 	var r := _rng.randf() * total

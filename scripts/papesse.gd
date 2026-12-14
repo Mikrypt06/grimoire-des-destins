@@ -1,7 +1,7 @@
 extends "res://scripts/ennemi.gd"
 ## II - La Papesse, boss du chapitre 1. Une phase, 4 patterns (document de conception, section 10) :
 ## pages en eventail, spirale de pages, sceaux au sol, deplacement puis cercle de pages.
-## Sous la moitie de ses PV, elle accelere.
+## Elle garde le meme rythme du debut a la fin du combat (choix de Michael).
 
 const SCEAU := preload("res://scripts/sceau.gd")
 const PATTERNS := ["eventail", "spirale", "sceaux", "deplacement"]
@@ -26,12 +26,8 @@ func _ready() -> void:
 	_destination = position
 
 
-func enragee() -> bool:
-	return pv < pv_max * 0.5
-
-
 func _rythme() -> float:
-	return 0.7 if enragee() else 1.0
+	return 1.0
 
 
 func _physics_process(delta: float) -> void:
@@ -110,7 +106,7 @@ func _choisir_pattern() -> void:
 			_angle = randf() * TAU
 		"sceaux":
 			_etat = "sceaux"
-			_compteur = 3 if not enragee() else 4
+			_compteur = 3
 			_minuteur = 0.0
 		"deplacement":
 			_etat = "disparition"
@@ -141,7 +137,7 @@ func _eventail(nombre: int, ouverture: float) -> void:
 func _page(angle: float, v: float) -> void:
 	var t := TIR.new()
 	t.direction = Vector2.from_angle(angle)
-	t.vitesse = v * (1.15 if enragee() else 1.0)
+	t.vitesse = v
 	t.portee = 380.0
 	t.degats = 1
 	t.du_joueur = false
@@ -172,6 +168,4 @@ func _draw() -> void:
 	# Livre ouvert
 	draw_rect(Rect2(-rayon * 0.6, rayon * 0.05, rayon * 1.2, rayon * 0.45), Color(0.95, 0.92, 0.82, _alpha))
 	draw_line(Vector2(0, rayon * 0.05), Vector2(0, rayon * 0.5), Color(0.5, 0.1, 0.2, _alpha), 1.0)
-	if enragee():
-		draw_arc(Vector2(0, -rayon * 0.55), rayon * 0.6, 0, TAU, 16, Color(1, 0.3, 0.4, 0.6 * _alpha), 1.0)
 	draw_set_transform(Vector2.ZERO)
