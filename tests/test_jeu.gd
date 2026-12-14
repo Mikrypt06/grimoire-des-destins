@@ -160,6 +160,13 @@ func _lancer() -> void:
 	_verifier(j.objets.size() == avant_objets + 1, "on ramasse l'objet du piedestal")
 	_verifier(main.message_titre != "", "le nom de l'objet s'affiche au ramassage")
 
+	# Pieces : argent 1, or 5, platine 10
+	j.pieces = 0
+	j.ramasser("piece")
+	j.ramasser("piece_or")
+	j.ramasser("piece_platine")
+	_verifier(j.pieces == 16, "pieces d'argent, d'or et de platine valent 1, 5 et 10")
+
 	# Effets des objets
 	var portee_avant: float = j.portee
 	j.ajouter_objet("arc")

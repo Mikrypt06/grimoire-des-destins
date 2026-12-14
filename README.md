@@ -9,7 +9,7 @@ Salles au format d'Isaac : 13 x 7 cases de 32 pixels. Les statistiques du person
 - Aren se déplace (avec inertie) et tire dans 4 directions. Les tirs héritent de son mouvement et retombent au sol.
 - Un étage généré au hasard : 8 à 10 salles, salle de départ toujours vide (commandes dessinées au sol au premier étage), boss au bout du chemin le plus long.
 - Salle d'objet derrière une porte dorée (il faut une clé) et boutique du Bateleur, chacune dans un cul-de-sac. Une salle de combat garantit une clé.
-- Butin des salles vidées : pièces (plafond 99), bombes, clés, demi-cœurs.
+- Butin des salles vidées : pièces d'argent (1), d'or (5) et de platine (10), plafond 99 ; bombes, clés, demi-cœurs.
 - Bombes posables : elles blessent et cassent les roches, qui restent cassées.
 - Boutique : 2 objets, une clé, un demi-cœur. Le Coffre (8 fois sur 10) met les pièces à l'abri ; ce total est sauvegardé.
 - 8 objets avec leurs tags : Comète, Aiguillon du Scorpion, Arc du Sagittaire, Plume de faucon, Cœur de braise, Racine d'argile, Dé d'ivoire, Bourse sans fond. Le tirage favorise un peu les tags déjà possédés.

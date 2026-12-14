@@ -22,10 +22,17 @@ func _draw() -> void:
 	var police := ThemeDB.fallback_font
 	var flotte := sin(_temps * 3.0) * 1.0
 	match genre:
-		"piece":
-			draw_circle(Vector2(0, 3), 3.0, Color(0, 0, 0, 0.35))
-			draw_circle(Vector2(0, flotte - 1), 3.5, Color("#f2c230"))
-			draw_circle(Vector2(-1, flotte - 2), 1.2, Color("#fff2a8"))
+		"piece", "piece_or", "piece_platine":
+			var teintes := {"piece": [Color("#b8c0c8"), Color("#f4f8ff")], "piece_or": [Color("#f2c230"), Color("#fff2a8")],
+				"piece_platine": [Color("#8fe0f0"), Color("#ffffff")]}
+			var taille: float = {"piece": 3.0, "piece_or": 3.5, "piece_platine": 4.0}[genre]
+			draw_circle(Vector2(0, 3), taille * 0.85, Color(0, 0, 0, 0.35))
+			draw_circle(Vector2(0, flotte - 1), taille, teintes[genre][0])
+			draw_circle(Vector2(-1, flotte - 2), taille * 0.35, teintes[genre][1])
+			if genre == "piece_platine":
+				# Petit eclat qui scintille
+				var e := (sin(_temps * 6.0) + 1.0) * 0.5
+				draw_line(Vector2(3, flotte - 6), Vector2(3, flotte - 6 - 3 * e), Color(1, 1, 1, e), 1.0)
 		"cle":
 			draw_circle(Vector2(0, 4), 3.0, Color(0, 0, 0, 0.35))
 			draw_circle(Vector2(-3, flotte - 1), 2.5, Color("#e0b030"))

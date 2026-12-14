@@ -69,17 +69,35 @@
     "cles": 0
   },
   "butin": {
-    "_note": "Chance qu'une salle videe laisse un butin (+ chance du personnage x bonus_chance), puis poids de chaque type.",
-    "chance": 0.55,
+    "_note": "Chance qu'une salle videe laisse un butin (+ chance du personnage x bonus_chance), puis poids de chaque type. Une piece tombe par 1 a pieces_max, et son type est tire selon types_pieces.",
+    "chance": 0.75,
     "bonus_chance": 0.05,
     "poids": {
-      "piece": 45,
-      "coeur": 20,
-      "cle": 15,
-      "bombe": 20
+      "piece": 55,
+      "coeur": 17,
+      "cle": 13,
+      "bombe": 15
     },
     "plafond_pieces": 99,
-    "plafond_bourse": 999
+    "plafond_bourse": 999,
+    "pieces_max": 3,
+    "types_pieces": {
+      "piece": {
+        "nom": "argent",
+        "valeur": 1,
+        "poids": 80
+      },
+      "piece_or": {
+        "nom": "or",
+        "valeur": 5,
+        "poids": 15
+      },
+      "piece_platine": {
+        "nom": "platine",
+        "valeur": 10,
+        "poids": 5
+      }
+    }
   },
   "boutique": {
     "_note": "Prix en pieces. Le Coffre de depot apparait dans la boutique avec cette probabilite.",

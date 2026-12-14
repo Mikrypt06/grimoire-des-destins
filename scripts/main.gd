@@ -343,8 +343,26 @@ func _butin_aleatoire(pos: Vector2) -> void:
 	for k in b["poids"]:
 		r -= float(b["poids"][k])
 		if r <= 0.0:
-			_poser(k, pos)
+			if k == "piece":
+				for i in _rng.randi_range(1, int(b["pieces_max"])):
+					_poser(_type_piece(), pos + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-10, 10)))
+			else:
+				_poser(k, pos)
 			return
+
+
+## Piece d'argent (1), d'or (5) ou de platine (10), selon leurs poids.
+func _type_piece() -> String:
+	var types: Dictionary = Jeu.reglages["butin"]["types_pieces"]
+	var total := 0.0
+	for t in types:
+		total += float(types[t]["poids"])
+	var r := _rng.randf() * total
+	for t in types:
+		r -= float(types[t]["poids"])
+		if r <= 0.0:
+			return t
+	return "piece"
 
 
 func montrer_message(titre: String, texte: String) -> void:

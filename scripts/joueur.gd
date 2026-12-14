@@ -102,8 +102,9 @@ func ajouter_objet(id: String) -> void:
 ## Ramasse une piece, une cle, une bombe ou un demi-coeur. Renvoie false si c'est inutile (PV pleins).
 func ramasser(genre: String) -> bool:
 	match genre:
-		"piece":
-			pieces = mini(pieces + 1, plafond_pieces())
+		"piece", "piece_or", "piece_platine":
+			var valeur := int(Jeu.reglages["butin"]["types_pieces"][genre]["valeur"])
+			pieces = mini(pieces + valeur, plafond_pieces())
 		"cle":
 			cles = mini(cles + 1, 99)
 		"bombe":
